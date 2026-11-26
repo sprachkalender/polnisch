@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weg zur Wigilia · Lern-App Polnisch</title>
+<meta name="description" content="Lern-App mit 24 Leveln zum Buch „Polnisch lernen Adventskalender“ von Marta Sommerfeld.">
+<meta name="theme-color" content="#0e1b31">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Polnisch 24">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* Una colonna da telefono. Una strada a bastoncino di zucchero sale nella notte d'inverno dal livello 1
+   fino alla prima stella della Wigilia; ogni livello si apre a schermo intero su carta chiara.
+   Font: Nunito (SIL OFL, fonts/OFL.txt), ospitato qui: niente server di Google (privacy). */
+@font-face{font-family:'Nunito';src:url('fonts/Nunito.ttf') format('truetype');font-weight:200 1000;font-display:swap}
+:root{
+  color-scheme: dark;
+  --sky:#0e1b31; --sky-2:#1b315a; --ink:#eef2f8; --muted:#a6b5cc;
+  --red:#d42a3f; --red-deep:#8f1a2b; --ginger:#c77a2e; --ginger-deep:#87491a;
+  --gold:#f4c34f; --slate:#34435d; --slate-2:#232f46;
+  --paper:#fbf8f3; --paper-2:#e9e2d6; --paper-ink:#1c2333; --paper-muted:#5d6678; --white:#ffffff;
+  --blue:#4f7fe0; --blue-soft:#e9f0ff;
+  --ok:#2b8659; --ok-deep:#1c5e3e; --ok-soft:#ddf2e6; --bad:#c3342f; --bad-deep:#8e2420; --bad-soft:#fbe4e1;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--sky)}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.disp{font-weight:900;letter-spacing:-.01em}
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(130% 55% at 50% 0%,#2a4a86 0%,var(--sky-2) 38%,var(--sky) 78%)}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+
+/* barra in alto */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:8px;padding-block:12px 18px;background:linear-gradient(var(--sky) 62%,rgba(14,27,49,0))}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-weight:900;font-size:23px;line-height:1.05;color:var(--white)}
+.brand p{margin:2px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:900;font-size:14px;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip svg{width:16px;height:16px;flex:none}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:var(--white);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.hint{margin:0 0 6px;padding:10px 12px;border-radius:12px;background:rgba(244,195,79,.12);border:1px solid rgba(244,195,79,.35);color:#f8dfa0;font-size:13.5px;font-weight:700;line-height:1.4}
+.hint button{border:0;background:none;color:var(--white);font-weight:900;text-decoration:underline;padding:0}
+
+/* mappa */
+.map{position:relative}
+.road{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nw{position:absolute;width:0;height:0}
+.node{position:absolute;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;color:var(--white);font-weight:900;font-size:26px;line-height:1;
+  box-shadow:0 6px 0 rgba(0,0,0,.38),inset 0 -6px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.28);transition:transform .15s}
+.node:active{transform:translateY(3px)}
+.node.done{background:radial-gradient(circle at 35% 28%,#efad5c,var(--ginger) 55%,var(--ginger-deep))}
+.node.open{background:radial-gradient(circle at 35% 28%,#ff7482,var(--red) 55%,var(--red-deep))}
+.node.locked{background:radial-gradient(circle at 35% 28%,#566887,var(--slate) 60%,var(--slate-2));color:#9fb0ca}
+.node.locked svg{width:24px;height:24px}
+.nw.boss .node{left:-38px;top:-38px;width:76px;height:76px;font-size:30px}
+.nw.final .node{left:-50px;top:-50px;width:100px;height:100px;border-radius:0;box-shadow:none;font-size:28px;padding-top:12px;
+  clip-path:polygon(50% 0%,61.8% 34.5%,98% 34.5%,68.6% 56%,79.4% 91%,50% 69.5%,20.6% 91%,31.4% 56%,2% 34.5%,38.2% 34.5%)}
+.nw.final .node.locked{background:linear-gradient(#6a7a97,#3a4862);color:#c9d3e3}
+.nw.final .node.open,.nw.final .node.done{background:linear-gradient(#ffe08a,var(--gold) 55%,#d9962b);color:var(--red-deep)}
+.nw.current::after{content:"";position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,.75);animation:ring 1.7s ease-out infinite;pointer-events:none}
+.nw.boss.current::after{left:-46px;top:-46px;width:92px;height:92px}
+.nw.final.current::after{display:none}
+.nw.final.current .node{animation:glow 1.7s ease-in-out infinite}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.35);opacity:0}}
+@keyframes glow{50%{filter:brightness(1.15)}}
+.stars{position:absolute;top:36px;left:0;transform:translateX(-50%);display:flex;gap:1px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
+.stars svg{width:17px;height:17px}
+.nw.boss .stars{top:42px}.nw.final .stars{top:54px}
+.tag{position:absolute;bottom:42px;left:0;transform:translateX(-50%);background:var(--white);color:var(--red);font-weight:900;font-size:13px;padding:5px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--white)}
+.nw.boss .tag{bottom:48px}.nw.final .tag{bottom:58px}
+.nw.pop .node{animation:pop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.part{position:absolute;max-width:44%;transform:translateY(-50%);padding:7px 10px;border-radius:10px;background:rgba(14,27,49,.78);border:1px solid rgba(244,195,79,.4);color:var(--gold);font-weight:900;font-size:11.5px;line-height:1.25;letter-spacing:.06em;text-transform:uppercase}
+.summit{position:absolute;left:0;right:0;text-align:center;color:#f8dfa0;font-weight:800;font-size:13px}
+.summit b{display:block;font-weight:900;font-size:24px;color:var(--white)}
+.startlbl{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.tree{position:absolute;width:30px;height:38px;transform:translate(-50%,-50%);opacity:.9}
+
+/* fogli che salgono dal basso */
+.backdrop{position:fixed;inset:0;z-index:40;background:rgba(5,10,22,.6)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;background:var(--paper);color:var(--paper-ink);border-radius:22px 22px 0 0;
+  padding:20px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));animation:up .25s ease-out;max-height:88vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .eyebrow{font-weight:900;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.sheet h2{margin:4px 0 6px;font-weight:900;font-size:27px;line-height:1.1;text-wrap:balance}
+.sheet p{margin:0 0 12px;line-height:1.5;color:var(--paper-muted);font-weight:600}
+.sheet .bigstars{display:flex;gap:4px;margin:6px 0 16px}
+.sheet .bigstars svg{width:30px;height:30px}
+.sheet h3{margin:18px 0 6px;font-size:16px;font-weight:900;color:var(--paper-ink)}
+.sheet ol{margin:0 0 6px;padding-left:22px;line-height:1.5;font-weight:600;color:var(--paper-ink)}
+.keyrow{display:flex;gap:8px;margin:0 0 8px}
+.keyrow input{flex:1;min-width:0;padding:13px 14px;border:2px solid var(--paper-2);border-radius:14px;background:var(--white);color:var(--paper-ink);font-weight:800;font-size:17px}
+.keyrow .btn{width:auto;padding:13px 18px}
+.msg{font-weight:800;line-height:1.4;margin:0 0 6px}
+.msg.ok{color:var(--ok-deep)}.msg.bad{color:var(--bad-deep)}
+.voice{font-weight:800;font-size:14px;margin:0 0 8px}
+.row{display:flex;gap:10px}
+.btn{display:block;width:100%;padding:15px 16px;border:0;border-radius:14px;font-weight:900;font-size:17px;letter-spacing:.02em;color:var(--white);background:var(--red);box-shadow:0 4px 0 var(--red-deep);transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red-deep)}
+.btn:disabled{background:#cdd0d7;box-shadow:0 4px 0 #a8adb8;color:#f4f5f7;cursor:default}
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 var(--ok-deep)}
+.btn.bad{background:var(--bad);box-shadow:0 4px 0 var(--bad-deep)}
+.btn.ghost{background:transparent;color:var(--paper-ink);box-shadow:none;border:2px solid var(--paper-2)}
+.small{font-size:13px;color:var(--paper-muted);font-weight:700;line-height:1.45}
+
+/* lezione */
+.lesson{position:fixed;inset:0;z-index:50;background:var(--paper);color:var(--paper-ink);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.lwrap{width:100%;max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lhead{display:flex;align-items:center;gap:12px;padding-block:14px 8px}
+.lhead .x{width:38px;height:38px;border-radius:10px;border:0;background:transparent;color:var(--paper-muted);display:grid;place-items:center}
+.lhead .x svg{width:22px;height:22px}
+.bar{flex:1;height:14px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--red),#f0606f);transition:width .35s ease}
+.lbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.lbody .lwrap{padding-block:10px 20px}
+.lfoot{border-top:2px solid var(--paper-2);background:var(--paper)}
+.lfoot .lwrap{padding-block:12px 16px}
+.q{margin:6px 0 18px;font-weight:900;font-size:24px;line-height:1.15;text-wrap:balance}
+.sub{margin:-10px 0 18px;color:var(--paper-muted);font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px;border:2px solid var(--paper-2);border-bottom-width:4px;border-radius:14px;background:var(--white);font-weight:800;font-size:18px;color:var(--paper-ink)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.speak{display:grid;place-items:center;margin:4px auto 22px;width:112px;height:112px;border-radius:28px;border:0;background:var(--red);color:var(--white);box-shadow:0 6px 0 var(--red-deep)}
+.speak svg{width:52px;height:52px}
+.speak:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red-deep)}
+.mini{width:36px;height:36px;border-radius:10px;border:0;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}
+.mini svg{width:20px;height:20px}
+.bigword{text-align:center;font-weight:900;font-size:34px;margin:0 0 6px;overflow-wrap:anywhere}
+.bigip{text-align:center;font-weight:800;font-size:20px;color:var(--red);margin:0 0 18px}
+.novoice{font-size:13px;color:var(--paper-muted);font-weight:700;text-align:center;margin:-6px 0 16px}
+.gapword{text-align:center;font-weight:900;font-size:36px;letter-spacing:.02em;margin:10px 0 6px;overflow-wrap:anywhere}
+.gap{display:inline-block;min-width:1.3em;padding:0 .1em;border-bottom:5px solid var(--red);color:var(--red)}
+.gapde{text-align:center;color:var(--paper-muted);font-weight:700;margin:0 0 22px}
+.ltrs{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
+.tile{padding:10px 14px;border:2px solid var(--paper-2);border-bottom-width:4px;border-radius:12px;background:var(--white);font-weight:800;font-size:18px;color:var(--paper-ink)}
+.ltrs .tile{min-width:76px;font-size:28px;font-weight:900;padding:12px 16px}
+.tile.sel{border-color:var(--blue);background:var(--blue-soft)}
+.tile.right,.tile.matched{border-color:var(--ok);background:var(--ok-soft)}
+.tile.matched{opacity:.45}
+.tile.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.tile.used{visibility:hidden}
+.answer{min-height:64px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:8px 0;margin-bottom:18px;border-bottom:2px solid var(--paper-2);background:repeating-linear-gradient(transparent 0 62px,var(--paper-2) 62px 64px)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pairs .tile{width:100%;min-height:56px;font-size:16px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.fb{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;line-height:1.4}
+.fb b{display:block;font-size:18px;font-weight:900;margin-bottom:2px}
+.fb.ok{background:var(--ok-soft);color:var(--ok-deep)}
+.fb.bad{background:var(--bad-soft);color:var(--bad-deep)}
+.words{display:grid;gap:8px;margin:0 0 16px}
+.w{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:14px;background:var(--white);border:2px solid var(--paper-2)}
+.w div{flex:1;min-width:0}
+.w strong{display:block;font-size:19px;font-weight:900}
+.w span{display:block;font-size:14px;color:var(--paper-muted);font-weight:700}
+.w em{font-style:normal;color:var(--red);font-weight:800}
+.w .ex{margin-top:6px;padding-top:6px;border-top:1px dashed var(--paper-2);font-size:13.5px}
+.w .ex button{border:0;background:none;padding:0;color:var(--blue);font-weight:900;text-align:left}
+.xmas{margin:0 0 12px;padding:14px;border-radius:14px;background:#fff3e2;border:2px dashed #e6b77a}
+.xmas .eyebrow{font-weight:900;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ginger-deep)}
+.xmas strong{display:block;font-size:20px;font-weight:900;margin-top:2px}
+.xmas p{margin:4px 0 0;color:var(--paper-muted);font-weight:700;line-height:1.4}
+details.dlg{margin:0 0 8px;border:2px solid var(--paper-2);border-radius:14px;background:var(--white)}
+details.dlg summary{padding:12px 14px;font-weight:900;cursor:pointer}
+details.dlg .line{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--paper-2)}
+details.dlg .line div{flex:1;min-width:0;font-size:14px;color:var(--paper-muted);font-weight:700}
+details.dlg .line strong{display:block;color:var(--paper-ink);font-size:16px;font-weight:900}
+details.dlg .scene{padding:0 14px 10px;font-size:13.5px;color:var(--paper-muted);font-weight:700;font-style:italic}
+.result{text-align:center;padding-top:6vh}
+.result .bigstars{display:flex;justify-content:center;gap:8px;margin:10px 0 18px}
+.result .bigstars svg{width:64px;height:64px;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.result .bigstars svg:nth-child(2){animation-delay:.2s;width:78px;height:78px;margin-top:-12px}
+.result .bigstars svg:nth-child(3){animation-delay:.4s}
+.result h2{margin:0 0 8px;font-weight:900;font-size:32px;line-height:1.1}
+.result p{margin:0 auto 8px;max-width:32ch;color:var(--paper-muted);font-weight:700;line-height:1.45}
+.unlock{display:inline-block;margin:10px 0 0;padding:8px 14px;border-radius:999px;background:var(--ok-soft);color:var(--ok-deep);font-weight:900}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1>Weg zur Wigilia</h1><p>Lern-App · Polnisch lernen Adventskalender</p></div>
+    <div class="chip" title="Sterne"><svg viewBox="0 0 24 24"><path fill="#f4c34f" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg><span id="starCount">0/72</span></div>
+    <div class="chip" title="Tage in Folge"><svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 3.5 5 5.4 5 10.2A5 5 0 0 1 12 17a5 5 0 0 1-5-4.8c0-2 1-3.3 2-4.2.2 1.6 1 2.6 2 3 0-3 .5-6 1-9z"/><path fill="#ffd36b" d="M12 11c.6 1.6 2.3 2.4 2.3 4.4A2.3 2.3 0 0 1 12 17.7a2.3 2.3 0 0 1-2.3-2.3c0-1.3 1-2.3 2.3-4.4z"/></svg><span id="streak">0</span></div>
+    <button class="iconbtn" id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <p class="hint" id="hint" hidden></p>
+  <div class="map" id="map" aria-label="Karte der 24 Level"></div>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+
+<div class="lesson" id="lesson" hidden>
+  <div class="lwrap lhead">
+    <button class="x" id="lClose" aria-label="Übung beenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="bar"><i id="lBar"></i></div>
+  </div>
+  <div class="lbody" id="lBody"><div class="lwrap" id="lInner"></div></div>
+  <div class="lfoot"><div class="lwrap"><div id="lFb"></div><button class="btn" id="lBtn">Weiter</button></div></div>
+</div>
+
+<script>
+window.APPDATA={"levels":[{"n":1,"t":"Polnisch klingt, wie man es schreibt","teil":"Teil 1: So klingt Polnisch","sub":"die Betonung","words":[{"pl":"dzień dobry","ip":"dschenj DO-bry","de":"Guten Tag! Guten Morgen!","ex":["Dzień dobry! Kawa?","dschenj DO-bry! KA-wa?","Guten Tag! Einen Kaffee?"]},{"pl":"cześć","ip":"tscheschtsch","de":"Hallo! Tschüss! (unter Freunden)","ex":["Cześć! To ja!","tscheschtsch! to ja!","Hallo! Ich bin’s!"]},{"pl":"tak","ip":"tak","de":"ja","ex":["Tak, to jest kawa.","tak, to jest KA-wa","Ja, das ist Kaffee."]},{"pl":"nie","ip":"nje","de":"nein; nicht","ex":["Nie, to jest herbata.","nje, to jest cher-BA-ta","Nein, das ist Tee."]},{"pl":"dziękuję","ip":"dschen-KU-je","de":"danke","ex":["Dziękuję bardzo!","dschen-KU-je BAR-dso!","Vielen Dank!"]},{"pl":"proszę","ip":"PRO-sche","de":"bitte; bitte schön","ex":["Woda? – Tak, proszę.","WO-da? – tak, PRO-sche","Wasser? – Ja, bitte."]},{"pl":"kawa","ip":"KA-wa","de":"Kaffee","ex":["Kawa i woda, proszę.","KA-wa i WO-da, PRO-sche","Kaffee und Wasser, bitte."]},{"pl":"woda","ip":"WO-da","de":"Wasser","ex":["Gdzie jest woda?","gdsche jest WO-da?","Wo ist das Wasser?"]},{"pl":"herbata","ip":"cher-BA-ta","de":"Tee","ex":["Herbata czy kawa?","cher-BA-ta tschy KA-wa?","Tee oder Kaffee?"]}],"dlg":[{"w":"Gastgeberin","pl":"Dzień dobry! Kawa czy herbata?","ip":"dschenj DO-bry! KA-wa tschy cher-BA-ta?","de":"Guten Tag! Kaffee oder Tee?"},{"w":"Du","pl":"Herbata, proszę.","ip":"cher-BA-ta, PRO-sche","de":"Tee, bitte."},{"w":"Gastgeberin","pl":"Proszę.","ip":"PRO-sche","de":"Bitte schön."},{"w":"Du","pl":"Dziękuję!","ip":"dschen-KU-je!","de":"Danke!"}],"scene":"Zu Besuch bei einer polnischen Familie.","satz":[],"x":{"pl":"roraty","ip":"ro-RA-ty","de":"die Roraten: Adventsmessen bei Laternenlicht","t":"Roraty, Messen bei Laternenlicht"},"key":"roraty","boss":false},{"n":2,"t":"sz, cz, rz – die rauschenden Laute","teil":"Teil 1: So klingt Polnisch","sub":"vier rauschende Laute","words":[{"pl":"czekolada","ip":"tsche-ko-LA-da","de":"Schokolade","ex":["Czekolada czy herbata?","tsche-ko-LA-da tschy cher-BA-ta?","Schokolade oder Tee?"]},{"pl":"szkoda","ip":"SCHKO-da","de":"schade","ex":["Nie? Szkoda!","nje? SCHKO-da!","Nein? Schade!"]},{"pl":"choinka","ip":"cho-IN-ka","de":"Weihnachtsbaum","ex":["Gdzie jest choinka?","gdsche jest cho-IN-ka?","Wo ist der Weihnachtsbaum?"]},{"pl":"życzenia","ip":"schy-TSCHE-nja","de":"Wünsche, Glückwünsche","ex":["Życzenia na Boże Narodzenie","schy-TSCHE-nja na BO-sche na-ro-DSE-nje","Wünsche zu Weihnachten"]},{"pl":"przepraszam","ip":"psche-PRA-scham","de":"Entschuldigung!","ex":["Przepraszam, gdzie jest kawa?","psche-PRA-scham, gdsche jest KA-wa?","Entschuldigung, wo ist der Kaffee?"]},{"pl":"Boże Narodzenie","ip":"BO-sche na-ro-DSE-nje","de":"Weihnachten","ex":["Boże Narodzenie w Polsce","BO-sche na-ro-DSE-nje f POL-stse","Weihnachten in Polen (Polsce = Polen)"]},{"pl":"chętnie","ip":"CHENT-nje","de":"gern","ex":["Herbata? – Chętnie!","cher-BA-ta? – CHENT-nje!","Tee? – Gern!"]},{"pl":"cukier","ip":"TSU-kjer","de":"Zucker","ex":["Cukier? – Nie, dziękuję.","TSU-kjer? – nje, dschen-KU-je","Zucker? – Nein, danke."]},{"pl":"mleko","ip":"MLE-ko","de":"Milch","ex":["Mleko? – Tak, proszę.","MLE-ko? – tak, PRO-sche","Milch? – Ja, bitte."]}],"dlg":[],"scene":"","satz":[],"x":{"pl":"andrzejki","ip":"an-DSCHEJ-ki","de":"der Andreasabend am 29. November","t":"Andrzejki, Wachs und Schatten"},"key":"andrzejki","boss":false},{"n":3,"t":"ś, ć, ź – die weichen Laute","teil":"Teil 1: So klingt Polnisch","sub":"die weichen Geschwister","words":[{"pl":"święta","ip":"SCHFJEN-ta","de":"Feiertage; Weihnachten","ex":["Święta, choinka i życzenia","SCHFJEN-ta, cho-IN-ka i schy-TSCHE-nja","Weihnachten, Weihnachtsbaum und Wünsche"]},{"pl":"Wesołych Świąt!","ip":"we-SSO-uych schfjont","de":"Frohe Weihnachten!","ex":["Wesołych Świąt! – Dziękuję!","we-SSO-uych schfjont! – dschen-KU-je!","Frohe Weihnachten! – Danke!"]},{"pl":"gwiazda","ip":"GWJAS-da","de":"Stern","ex":["Gdzie jest gwiazda?","gdsche jest GWJAS-da?","Wo ist der Stern?"]},{"pl":"zima","ip":"SCHI-ma","de":"Winter","ex":["Jest zima.","jest SCHI-ma","Es ist Winter."]},{"pl":"śnieg","ip":"schnjek","de":"Schnee","ex":["Jest zima i jest śnieg.","jest SCHI-ma i jest schnjek","Es ist Winter und es liegt Schnee."]},{"pl":"dziecko","ip":"DSCHETS-ko","de":"Kind","ex":["Gdzie jest dziecko?","gdsche jest DSCHETS-ko?","Wo ist das Kind?"]},{"pl":"ciasto","ip":"TSCHA-sto","de":"Kuchen","ex":["Kawa i ciasto, proszę.","KA-wa i TSCHA-sto, PRO-sche","Kaffee und Kuchen, bitte."]},{"pl":"niebo","ip":"NJE-bo","de":"Himmel","ex":["Gwiazda jest na niebie.","GWJAS-da jest na NJE-bje","Der Stern steht am Himmel. (niebie = niebo nach „na“)"]},{"pl":"jest zimno","ip":"jest SCHIM-no","de":"es ist kalt","ex":["Jest zimno? – Tak, bardzo!","jest SCHIM-no? – tak, BAR-dso!","Ist es kalt? – Ja, sehr!"]}],"dlg":[],"scene":"","satz":[],"x":{"pl":"piernik","ip":"PJER-njik","de":"der Lebkuchen (Mehrzahl: pierniki)","t":"Pierniki aus Toruń"},"key":"piernik","boss":false},{"n":4,"t":"ł, ó, ą, ę, y – Buchstaben mit Extras","teil":"Teil 1: So klingt Polnisch","sub":"fünf Buchstaben mit Extras","words":[{"pl":"ryba","ip":"RY-ba","de":"Fisch","ex":["Ryba na Wigilię","RY-ba na wi-GI-lje","Fisch für Heiligabend (Wigilię = Wigilia, Heiligabend)"]},{"pl":"język","ip":"JEN-syk","de":"Sprache; Zunge","ex":["język polski","JEN-syk POL-ski","die polnische Sprache (polski = polnisch)"]},{"pl":"książka","ip":"KSCHONSCH-ka","de":"Buch","ex":["To jest bardzo dobra książka.","to jest BAR-dso DO-bra KSCHONSCH-ka","Das ist ein sehr gutes Buch. (dobra = gut, wie in dzień dobry)"]},{"pl":"są","ip":"sson","de":"(sie) sind","ex":["Gdzie są dzieci?","gdsche sson DSCHE-tschi?","Wo sind die Kinder? (dzieci = Kinder)"]},{"pl":"mróz","ip":"mrus","de":"Frost","ex":["Jest zima i jest mróz.","jest SCHI-ma i jest mrus","Es ist Winter und es friert."]},{"pl":"stół","ip":"stuu","de":"Tisch","ex":["Ciasto jest na stole.","TSCHA-sto jest na STO-le","Der Kuchen steht auf dem Tisch. (stole = stół nach „na“)"]},{"pl":"mały","ip":"MA-uy","de":"klein","ex":["To jest mały stół.","to jest MA-uy stuu","Das ist ein kleiner Tisch."]},{"pl":"masło","ip":"MA-suo","de":"Butter","ex":["Masło czy margaryna?","MA-suo tschy mar-ga-RY-na?","Butter oder Margarine?"]},{"pl":"Miłego dnia!","ip":"mi-UE-go dnja","de":"Schönen Tag!","ex":["Dziękuję, miłego dnia!","dschen-KU-je, mi-UE-go dnja!","Danke, schönen Tag noch!"]}],"dlg":[],"scene":"","satz":[],"x":{"pl":"Barbórka","ip":"bar-BUR-ka","de":"der Barbaratag, das Fest der Bergleute","t":"Barbórka, das Fest der Bergleute"},"key":"Barbórka","boss":false},{"n":5,"t":"szcz, chrz und das harte Ende","teil":"Teil 1: So klingt Polnisch","sub":"lange Ketten und harte Enden","words":[{"pl":"barszcz","ip":"barschtsch","de":"Rote-Bete-Suppe, Borschtsch","ex":["Barszcz, proszę!","barschtsch, PRO-sche!","Einen Borschtsch, bitte!"]},{"pl":"szczęście","ip":"SCHTSCHENSCH-tsche","de":"Glück","ex":["Co za szczęście!","tso sa SCHTSCHENSCH-tsche!","Was für ein Glück! (co za = was für ein)"]},{"pl":"chleb","ip":"chlep","de":"Brot","ex":["Chleb i masło, proszę.","chlep i MA-suo, PRO-sche","Brot und Butter, bitte."]},{"pl":"Kraków","ip":"KRA-kuf","de":"Krakau","ex":["Kraków jest w Polsce.","KRA-kuf jest f POL-stse","Krakau liegt in Polen. (Polsce = Polen)"]},{"pl":"grzyb","ip":"gschyp","de":"Pilz","ex":["Grzyb jest mały.","gschyp jest MA-uy","Der Pilz ist klein."]},{"pl":"wszystko","ip":"FSCHYST-ko","de":"alles","ex":["To wszystko, dziękuję.","to FSCHYST-ko, dschen-KU-je","Das ist alles, danke."]},{"pl":"jeszcze raz","ip":"JESCH-tsche ras","de":"noch einmal","ex":["Jeszcze raz, proszę.","JESCH-tsche ras, PRO-sche","Noch einmal, bitte."]},{"pl":"prezent","ip":"PRE-sent","de":"Geschenk","ex":["Prezent? Dziękuję bardzo!","PRE-sent? dschen-KU-je BAR-dso!","Ein Geschenk? Vielen Dank!"]},{"pl":"obiad","ip":"O-bjat","de":"Mittagessen (die warme Hauptmahlzeit)","ex":["Obiad jest na stole.","O-bjat jest na STO-le","Das Mittagessen steht auf dem Tisch."]}],"dlg":[],"scene":"","satz":[],"x":{"pl":"poduszka","ip":"po-DUSCH-ka","de":"das Kopfkissen","t":"Geschenke unter dem Kissen"},"key":"poduszka","boss":false},{"n":6,"t":"Etappe – Das bin ich!","teil":"Teil 1: So klingt Polnisch","sub":"dich vorstellen","words":[{"pl":"jestem","ip":"JES-tem","de":"ich bin","ex":["Dzień dobry, jestem _.","dschenj DO-bry, JES-tem _","Guten Tag, ich bin _."]},{"pl":"mam na imię","ip":"mam na I-mje","de":"ich heiße","ex":["Cześć! Mam na imię _.","tscheschtsch! mam na I-mje _","Hallo! Ich heiße _."]},{"pl":"Jak masz na imię?","ip":"jak masch na I-mje?","de":"Wie heißt du?","ex":["A ty? Jak masz na imię?","a ty? jak masch na I-mje?","Und du? Wie heißt du?"]},{"pl":"miło mi","ip":"MI-uo mi","de":"freut mich","ex":["Miło mi! Jestem _.","MI-uo mi! JES-tem _","Freut mich! Ich bin _."]},{"pl":"z Niemiec","ip":"s NJE-mjets","de":"aus Deutschland","ex":["Jestem z Niemiec.","JES-tem s NJE-mjets","Ich komme aus Deutschland."]},{"pl":"mówię","ip":"MU-wje","de":"ich spreche","ex":["Mówię po niemiecku.","MU-wje po nje-MJETS-ku","Ich spreche Deutsch. (po niemiecku = auf Deutsch)"]},{"pl":"trochę","ip":"TRO-che","de":"ein bisschen","ex":["Mówię trochę po polsku.","MU-wje TRO-che po POL-sku","Ich spreche ein bisschen Polnisch."]},{"pl":"po polsku","ip":"po POL-sku","de":"auf Polnisch","ex":["Jak to jest po polsku?","jak to jest po POL-sku?","Wie heißt das auf Polnisch?"]},{"pl":"do widzenia","ip":"do wi-DSE-nja","de":"auf Wiedersehen","ex":["Dziękuję i do widzenia!","dschen-KU-je i do wi-DSE-nja!","Danke und auf Wiedersehen!"]}],"dlg":[{"w":"Gastgeberin","pl":"Cześć! Jak masz na imię?","ip":"tscheschtsch! jak masch na I-mje?","de":"Hallo! Wie heißt du?"},{"w":"Du","pl":"Mam na imię _. Jestem z Niemiec.","ip":"mam na I-mje _. JES-tem s NJE-mjets","de":"Ich heiße _. Ich komme aus Deutschland."},{"w":"Gastgeberin","pl":"Miło mi! Mówisz po polsku?","ip":"MI-uo mi! MU-wisch po POL-sku?","de":"Freut mich! Sprichst du Polnisch? (mówisz = du sprichst)"},{"w":"Du","pl":"Trochę. Mówię trochę po polsku.","ip":"TRO-che. MU-wje TRO-che po POL-sku","de":"Ein bisschen. Ich spreche ein bisschen Polnisch."}],"scene":"Auf einer kleinen Weihnachtsfeier lernst du die Gastgeberin kennen. Ihr duzt euch.","satz":[{"pl":"Mam na imię _.","ip":"mam na I-mje _","de":"Ich heiße _."}],"x":{"pl":"mikołajki","ip":"mi-ko-UAJ-ki","de":"der Nikolaustag am 6. Dezember","t":"Mikołajki, der Nikolaustag"},"key":"mikołajki","boss":"Etappe"},{"n":7,"t":"Du oder Sie? Pan und pani","teil":"Teil 2: Erste Gespräche","sub":"höflich sein mit pan und pani","words":[{"pl":"pan","ip":"pan","de":"Herr; Sie (zu einem Mann)","ex":["Czy pan mówi po polsku?","tschy pan MU-wi po POL-sku?","Sprechen Sie Polnisch? (mówi = spricht)"]},{"pl":"pani","ip":"PA-ni","de":"Frau; Sie (zu einer Frau)","ex":["Dzień dobry pani!","dschenj DO-bry PA-ni!","Guten Tag! (zu einer Frau)"]},{"pl":"państwo","ip":"PANJ-stfo","de":"Sie (zu einem Paar oder einer gemischten Gruppe)","ex":["Państwo są z Polski?","PANJ-stfo sson ss POL-ski?","Sind Sie aus Polen? (z Polski = aus Polen)"]},{"pl":"Jak się masz?","ip":"jak sche masch?","de":"Wie geht es dir?","ex":["Cześć! Jak się masz?","tscheschtsch! jak sche masch?","Hallo! Wie geht’s dir?"]},{"pl":"nie rozumiem","ip":"nje ro-SU-mjem","de":"ich verstehe nicht","ex":["Przepraszam, nie rozumiem.","psche-PRA-scham, nje ro-SU-mjem","Entschuldigung, ich verstehe nicht."]},{"pl":"Proszę powtórzyć.","ip":"PRO-sche pof-TU-schytsch","de":"Bitte wiederholen Sie.","ex":["Nie rozumiem. Proszę powtórzyć.","nje ro-SU-mjem. PRO-sche pof-TU-schytsch","Ich verstehe nicht. Bitte wiederholen Sie."]},{"pl":"wolniej","ip":"WOL-njej","de":"langsamer","ex":["Proszę mówić wolniej.","PRO-sche MU-witsch WOL-njej","Bitte sprechen Sie langsamer. (mówić = sprechen)"]},{"pl":"dobrze","ip":"DOB-sche","de":"gut; okay","ex":["Dziękuję, dobrze.","dschen-KU-je, DOB-sche","Danke, gut."]},{"pl":"dobry wieczór","ip":"DO-bry WJE-tschur","de":"Guten Abend!","ex":["Dobry wieczór! Jak się pani ma?","DO-bry WJE-tschur! jak sche PA-ni ma?","Guten Abend! Wie geht es Ihnen?"]}],"dlg":[{"w":"Nachbarin","pl":"Dzień dobry! Jak się pan ma?","ip":"dschenj DO-bry! jak sche pan ma?","de":"Guten Tag! Wie geht es Ihnen?"},{"w":"Du","pl":"Dziękuję, dobrze. A pani?","ip":"dschen-KU-je, DOB-sche. a PA-ni?","de":"Danke, gut. Und Ihnen?"},{"w":"Nachbarin","pl":"Też dobrze. Pan jest z Niemiec?","ip":"tesch DOB-sche. pan jest s NJE-mjets?","de":"Auch gut. Sind Sie aus Deutschland?"},{"w":"Du","pl":"Tak. Przepraszam, proszę mówić wolniej.","ip":"tak. psche-PRA-scham, PRO-sche MU-witsch WOL-njej","de":"Ja. Entschuldigung, bitte sprechen Sie langsamer."}],"scene":"Du triffst die Nachbarin deiner polnischen Familie. Bist du eine Frau, sagt sie „pani“ statt „pan“.","satz":[],"x":{"pl":"kartka świąteczna","ip":"KART-ka schfjon-TETSCH-na","de":"die Weihnachtskarte","t":"Kartki świąteczne, die Weihnachtskarten"},"key":"kartka","boss":false},{"n":8,"t":"Männlich, weiblich, sächlich","teil":"Teil 2: Erste Gespräche","sub":"das Geschlecht am Wortende","words":[{"pl":"dom","ip":"dom","de":"Haus; Zuhause","ex":["To jest duży dom.","to jest DU-schy dom","Das ist ein großes Haus."]},{"pl":"sklep","ip":"sklep","de":"Laden, Geschäft","ex":["Gdzie jest sklep?","gdsche jest sklep?","Wo ist ein Laden?"]},{"pl":"anioł","ip":"A-njou","de":"Engel","ex":["Anioł jest na choince.","A-njou jest na cho-IN-tse","Der Engel ist auf dem Weihnachtsbaum. (choince = choinka nach „na“, mehr dazu im Türchen 15)"]},{"pl":"świeca","ip":"SCHFJE-tsa","de":"Kerze","ex":["Świeca jest na stole.","SCHFJE-tsa jest na STO-le","Die Kerze steht auf dem Tisch. (stole = stół nach „na“)"]},{"pl":"kolacja","ip":"ko-LA-tsja","de":"Abendessen","ex":["Kolacja jest gotowa!","ko-LA-tsja jest go-TO-wa!","Das Abendessen ist fertig! (gotowa = fertig)"]},{"pl":"okno","ip":"OK-no","de":"Fenster","ex":["Okno jest duże.","OK-no jest DU-sche","Das Fenster ist groß."]},{"pl":"miasto","ip":"MJA-sto","de":"Stadt","ex":["Kraków to piękne miasto.","KRA-kuf to PJENK-ne MJA-sto","Krakau ist eine schöne Stadt. (piękne = schön)"]},{"pl":"noc","ip":"nots","de":"Nacht","ex":["Noc jest zimna.","nots jest SCHIM-na","Die Nacht ist kalt. (zimna = kalt)"]},{"pl":"duży / duża / duże","ip":"DU-schy / DU-scha / DU-sche","de":"groß","ex":["Duża choinka!","DU-scha cho-IN-ka!","Ein großer Weihnachtsbaum!"]}],"dlg":[{"w":"Gastgeberin","pl":"To jest nasz dom.","ip":"to jest nasch dom","de":"Das ist unser Haus. (nasz = unser)"},{"w":"Du","pl":"Duży dom! I duża choinka!","ip":"DU-schy dom! i DU-scha cho-IN-ka!","de":"Ein großes Haus! Und ein großer Weihnachtsbaum!"},{"w":"Gastgeberin","pl":"Tak! A to jest anioł.","ip":"tak! a to jest A-njou","de":"Ja! Und das hier ist ein Engel."},{"w":"Du","pl":"Piękny anioł!","ip":"PJENK-ny A-njou!","de":"Ein schöner Engel! (piękny = schön)"}],"scene":"Du kommst zum ersten Mal ins Haus deiner Gastgeberin.","satz":[],"x":{"pl":"szopka","ip":"SCHOP-ka","de":"die Krippe; in Krakau ein glitzernder Krippenpalast","t":"Die Krakauer Krippen"},"key":"szopka","boss":false},{"n":9,"t":"Ich habe, ich will, ich mag","teil":"Teil 2: Erste Gespräche","sub":"ich und du","words":[{"pl":"mam","ip":"mam","de":"ich habe","ex":["Mam prezent!","mam PRE-sent!","Ich habe ein Geschenk!"]},{"pl":"chcę","ip":"chtse","de":"ich will, ich möchte","ex":["Chcę ciasto.","chtse TSCHA-sto","Ich möchte Kuchen."]},{"pl":"lubię","ip":"LU-bje","de":"ich mag","ex":["Lubię śnieg.","LU-bje schnjek","Ich mag Schnee."]},{"pl":"kocham","ip":"KO-cham","de":"ich liebe","ex":["Kocham Kraków!","KO-cham KRA-kuf!","Ich liebe Krakau!"]},{"pl":"jem","ip":"jem","de":"ich esse","ex":["Jem chleb i masło.","jem chlep i MA-suo","Ich esse Brot und Butter."]},{"pl":"piję","ip":"PI-je","de":"ich trinke","ex":["Piję mleko.","PI-je MLE-ko","Ich trinke Milch."]},{"pl":"kupuję","ip":"ku-PU-je","de":"ich kaufe","ex":["Kupuję prezent.","ku-PU-je PRE-sent","Ich kaufe ein Geschenk."]},{"pl":"wiem","ip":"wjem","de":"ich weiß","ex":["Nie wiem!","NJE wjem!","Ich weiß nicht!"]},{"pl":"grzaniec","ip":"GSCHA-njets","de":"Glühwein","ex":["Piję grzaniec.","PI-je GSCHA-njets","Ich trinke Glühwein."]}],"dlg":[{"w":"Freundin","pl":"Lubisz grzaniec?","ip":"LU-bisch GSCHA-njets?","de":"Magst du Glühwein?"},{"w":"Du","pl":"Tak, bardzo lubię! A ty?","ip":"tak, BAR-dso LU-bje! a ty?","de":"Ja, sehr! Und du?"},{"w":"Freundin","pl":"Nie, ale lubię pierniki. Mam piernik!","ip":"nje, A-le LU-bje pjer-NJI-ki. mam PJER-njik!","de":"Nein, aber ich mag Lebkuchen. Ich habe einen Lebkuchen!"},{"w":"Du","pl":"Ja też chcę!","ip":"ja tesch chtse!","de":"Ich will auch einen!"}],"scene":"Auf dem Weihnachtsmarkt.","satz":[],"x":{"pl":"jarmark","ip":"JAR-mark","de":"der Markt; jarmark bożonarodzeniowy = der Weihnachtsmarkt","t":"Weihnachtsmärkte"},"key":"jarmark","boss":false},{"n":10,"t":"Im Café – Poproszę kawę!","teil":"Teil 2: Erste Gespräche","sub":"der Akkusativ","words":[{"pl":"poproszę","ip":"po-PRO-sche","de":"ich hätte gern; bitte (beim Bestellen)","ex":["Poproszę herbatę.","po-PRO-sche cher-BA-te","Einen Tee, bitte."]},{"pl":"sok","ip":"ssok","de":"Saft","ex":["Poproszę sok.","po-PRO-sche ssok","Einen Saft, bitte."]},{"pl":"piwo","ip":"PI-wo","de":"Bier","ex":["Lubisz piwo?","LU-bisch PI-wo?","Magst du Bier?"]},{"pl":"wino","ip":"WI-no","de":"Wein","ex":["Wino czy piwo?","WI-no tschy PI-wo?","Wein oder Bier?"]},{"pl":"kanapka","ip":"ka-NAP-ka","de":"belegtes Brot","ex":["Poproszę kanapkę.","po-PRO-sche ka-NAP-ke","Ein belegtes Brot, bitte."]},{"pl":"sernik","ip":"SSER-njik","de":"Käsekuchen","ex":["Lubię sernik!","LU-bje SSER-njik!","Ich mag Käsekuchen!"]},{"pl":"gorący","ip":"go-RON-tsy","de":"heiß","ex":["Herbata jest gorąca.","cher-BA-ta jest go-RON-tsa","Der Tee ist heiß."]},{"pl":"na wynos","ip":"na WY-nos","de":"zum Mitnehmen","ex":["Kawę na wynos?","KA-we na WY-nos?","Einen Kaffee zum Mitnehmen?"]},{"pl":"na miejscu","ip":"na MJEJS-tsu","de":"für hier (im Lokal)","ex":["Na miejscu czy na wynos?","na MJEJS-tsu tschy na WY-nos?","Für hier oder zum Mitnehmen?"]}],"dlg":[{"w":"Kellnerin","pl":"Dzień dobry! Słucham?","ip":"dschenj DO-bry! SSUU-cham?","de":"Guten Tag! Was darf es sein? (słucham = ich höre)"},{"w":"Du","pl":"Poproszę kawę i sernik.","ip":"po-PRO-sche KA-we i SSER-njik","de":"Einen Kaffee und ein Stück Käsekuchen, bitte."},{"w":"Kellnerin","pl":"Na miejscu czy na wynos?","ip":"na MJEJS-tsu tschy na WY-nos?","de":"Für hier oder zum Mitnehmen?"},{"w":"Du","pl":"Na miejscu. Dziękuję!","ip":"na MJEJS-tsu. dschen-KU-je!","de":"Für hier. Danke!"}],"scene":"Im Café.","satz":[{"pl":"Poproszę kawę i sernik.","ip":"po-PRO-sche KA-we i SSER-njik","de":"Einen Kaffee und ein Stück Käsekuchen, bitte."}],"x":{"pl":"bombka","ip":"BOMP-ka","de":"die Christbaumkugel (Mehrzahl: bombki)","t":"Choinka und Bombki"},"key":"bombka","boss":false},{"n":11,"t":"Zählen bis 20","teil":"Teil 2: Erste Gespräche","sub":"die Zahlen bis 20","words":[{"pl":"jeden","ip":"JE-den","de":"eins (jeden, jedna, jedno)","ex":["Jeden barszcz, proszę.","JE-den barschtsch, PRO-sche","Einen Borschtsch, bitte."]},{"pl":"dwa","ip":"dwa","de":"zwei (bei weiblichen Wörtern: dwie)","ex":["Dwa piwa, proszę.","dwa PI-wa, PRO-sche","Zwei Bier, bitte."]},{"pl":"trzy","ip":"tschy","de":"drei","ex":["Trzy kawy, proszę.","tschy KA-wy, PRO-sche","Drei Kaffee, bitte."]},{"pl":"cztery","ip":"TSCHTE-ry","de":"vier","ex":["cztery świece","TSCHTE-ry SCHFJE-tse","vier Kerzen (świece = Kerzen)"]},{"pl":"pięć","ip":"pjentsch","de":"fünf","ex":["Pięć minut!","pjentsch MI-nut!","Fünf Minuten! (minut = Minuten)"]},{"pl":"sześć","ip":"scheschtsch","de":"sechs","ex":["sześć dni","scheschtsch dni","sechs Tage (dni = Tage)"]},{"pl":"siedem","ip":"SCHE-dem","de":"sieben","ex":["siedem pierogów","SCHE-dem pje-RO-guf","sieben Piroggen"]},{"pl":"osiem","ip":"O-schem","de":"acht","ex":["Mam osiem lat.","mam O-schem lat","Ich bin acht Jahre alt. (lat = Jahre)"]},{"pl":"dziewięć","ip":"DSCHE-wjentsch","de":"neun","ex":["Dziewięć bombek.","DSCHE-wjentsch BOM-bek","neun Christbaumkugeln (bombek = bombki nach Zahlen ab 5)"]}],"dlg":[{"w":"Verkäuferin","pl":"Ile pierników?","ip":"I-le pjer-NJI-kuf?","de":"Wie viele Lebkuchen? (ile = wie viele)"},{"w":"Du","pl":"Pięć, proszę. Nie, sześć!","ip":"pjentsch, PRO-sche. nje, scheschtsch!","de":"Fünf, bitte. Nein, sechs!"},{"w":"Verkäuferin","pl":"Sześć pierników. Coś jeszcze?","ip":"scheschtsch pjer-NJI-kuf. tsosch JESCH-tsche?","de":"Sechs Lebkuchen. Sonst noch etwas? (coś = etwas)"},{"w":"Du","pl":"Nie, dziękuję. To wszystko.","ip":"nje, dschen-KU-je. to FSCHYST-ko","de":"Nein, danke. Das ist alles."}],"scene":"In der Bäckerei. Du zeigst auf die Lebkuchen.","satz":[],"x":{"pl":"opłatek","ip":"o-PUA-tek","de":"die Weihnachtsoblate","t":"Opłatek, die Weihnachtsoblate"},"key":"opłatek","boss":false},{"n":12,"t":"Nie ma! – Wenn etwas fehlt","teil":"Teil 2: Erste Gespräche","sub":"der Genitiv","words":[{"pl":"nie ma","ip":"NJE ma","de":"es gibt nicht; ist nicht da","ex":["Nie ma mleka.","NJE ma MLE-ka","Es gibt keine Milch."]},{"pl":"bez","ip":"bes","de":"ohne","ex":["Kawa bez cukru, proszę.","KA-wa bes TSU-kru, PRO-sche","Kaffee ohne Zucker, bitte."]},{"pl":"butelka","ip":"bu-TEL-ka","de":"Flasche","ex":["Poproszę butelkę wody.","po-PRO-sche bu-TEL-ke WO-dy","Eine Flasche Wasser, bitte. (butelkę = Akkusativ, wody = Genitiv)"]},{"pl":"szklanka","ip":"SCHKLAN-ka","de":"Glas (zum Trinken)","ex":["szklanka mleka","SCHKLAN-ka MLE-ka","ein Glas Milch"]},{"pl":"kawałek","ip":"ka-WA-uek","de":"Stück","ex":["Kawałek ciasta? – Chętnie!","ka-WA-uek TSCHA-sta? – CHENT-nje!","Ein Stück Kuchen? – Gern!"]},{"pl":"kilo","ip":"KI-lo","de":"Kilo","ex":["kilo cukru","KI-lo TSU-kru","ein Kilo Zucker"]},{"pl":"dużo","ip":"DU-scho","de":"viel","ex":["Dużo śniegu!","DU-scho SCHNJE-gu!","Viel Schnee! (śniegu = śnieg im Genitiv)"]},{"pl":"mało","ip":"MA-uo","de":"wenig","ex":["Mało cukru, proszę.","MA-uo TSU-kru, PRO-sche","Wenig Zucker, bitte."]},{"pl":"mięso","ip":"MJEN-sso","de":"Fleisch","ex":["kolacja bez mięsa","ko-LA-tsja bes MJEN-ssa","ein Abendessen ohne Fleisch"]}],"dlg":[{"w":"Schwiegermutter","pl":"Nie ma cukru!","ip":"NJE ma TSU-kru!","de":"Wir haben keinen Zucker mehr!"},{"w":"Du","pl":"Ile cukru?","ip":"I-le TSU-kru?","de":"Wie viel Zucker?"},{"w":"Schwiegermutter","pl":"Kilo cukru. I dużo mleka!","ip":"KI-lo TSU-kru. i DU-scho MLE-ka!","de":"Ein Kilo Zucker. Und viel Milch!"},{"w":"Du","pl":"Dobrze! Coś jeszcze?","ip":"DOB-sche! tsosch JESCH-tsche?","de":"Gut! Sonst noch etwas?"}],"scene":"In der Küche, kurz vor Heiligabend.","satz":[],"x":{"pl":"potrawa","ip":"po-TRA-wa","de":"das Gericht; dwanaście potraw = die zwölf Gerichte","t":"Zwölf Gerichte ohne Fleisch"},"key":"potrawa","boss":false},{"n":13,"t":"Smacznego! – Im Restaurant","teil":"Teil 2: Erste Gespräche","sub":"der Instrumental","words":[{"pl":"Smacznego!","ip":"smatsch-NE-go!","de":"Guten Appetit!","ex":["Smacznego! – Dziękuję, nawzajem!","smatsch-NE-go! – dschen-KU-je, na-WSA-jem!","Guten Appetit! – Danke, gleichfalls! (nawzajem = gleichfalls, wenn ihr beide esst; zum Kellner sagst du nur Dziękuję!)"]},{"pl":"karta","ip":"KAR-ta","de":"Speisekarte; Karte","ex":["Poproszę kartę.","po-PRO-sche KAR-te","Die Speisekarte, bitte."]},{"pl":"zupa","ip":"SU-pa","de":"Suppe","ex":["Poproszę zupę dnia.","po-PRO-sche SU-pe dnja","Die Tagessuppe, bitte. (dnia = des Tages)"]},{"pl":"ziemniaki","ip":"schem-NJA-ki","de":"Kartoffeln","ex":["Poproszę rybę i ziemniaki.","po-PRO-sche RY-be i schem-NJA-ki","Fisch und Kartoffeln, bitte."]},{"pl":"sałatka","ip":"ssa-UAT-ka","de":"Salat (als Gericht)","ex":["Sałatka bez mięsa?","ssa-UAT-ka bes MJEN-ssa?","Ein Salat ohne Fleisch?"]},{"pl":"cytryna","ip":"tsy-TRY-na","de":"Zitrone","ex":["Herbata z cytryną, proszę.","cher-BA-ta ss tsy-TRY-non, PRO-sche","Tee mit Zitrone, bitte."]},{"pl":"rachunek","ip":"ra-CHU-nek","de":"Rechnung","ex":["Poproszę rachunek.","po-PRO-sche ra-CHU-nek","Die Rechnung, bitte."]},{"pl":"płacę","ip":"PUA-tse","de":"ich zahle","ex":["Płacę kartą.","PUA-tse KAR-ton","Ich zahle mit Karte."]},{"pl":"gotówka","ip":"go-TUF-ka","de":"Bargeld","ex":["Płacę gotówką.","PUA-tse go-TUF-kon","Ich zahle bar."]}],"dlg":[{"w":"Kellner","pl":"Co podać?","ip":"tso PO-datsch?","de":"Was darf ich bringen? (podać = bringen)"},{"w":"Du","pl":"Poproszę zupę i herbatę z cytryną.","ip":"po-PRO-sche SU-pe i cher-BA-te ss tsy-TRY-non","de":"Eine Suppe und einen Tee mit Zitrone, bitte."},{"w":"Kellner","pl":"Proszę bardzo. Smacznego!","ip":"PRO-sche BAR-dso. smatsch-NE-go!","de":"Bitte sehr. Guten Appetit!"},{"w":"Du","pl":"Dziękuję!","ip":"dschen-KU-je!","de":"Danke!"},{"w":"Du","pl":"Poproszę rachunek. Płacę kartą.","ip":"po-PRO-sche ra-CHU-nek. PUA-tse KAR-ton","de":"Die Rechnung, bitte. Ich zahle mit Karte."}],"scene":"Später.","satz":[],"x":{"pl":"uszka","ip":"USCH-ka","de":"die Öhrchen: kleine Teigtaschen in der Weihnachtssuppe","t":"Uszka, kleine Öhrchen in der Suppe"},"key":"uszka","boss":false},{"n":14,"t":"Ile to kosztuje? – Preise verstehen","teil":"Teil 2: Erste Gespräche","sub":"Zehner und Złoty","words":[{"pl":"Ile to kosztuje?","ip":"I-le to kosch-TU-je?","de":"Was kostet das?","ex":["Przepraszam, ile to kosztuje?","psche-PRA-scham, I-le to kosch-TU-je?","Entschuldigung, was kostet das?"]},{"pl":"złoty","ip":"SUO-ty","de":"Złoty, das polnische Geld (kurz: zł)","ex":["To kosztuje pięć złotych.","to kosch-TU-je pjentsch SUO-tych","Das kostet fünf Złoty."]},{"pl":"grosz","ip":"grosch","de":"Groschen","ex":["Sto groszy to jeden złoty.","sto GRO-schy to JE-den SUO-ty","Hundert Groschen sind ein Złoty."]},{"pl":"drogo","ip":"DRO-go","de":"teuer","ex":["Za drogo!","sa DRO-go!","Zu teuer!"]},{"pl":"tanio","ip":"TA-njo","de":"billig, günstig","ex":["Tu jest tanio.","tu jest TA-njo","Hier ist es günstig. (tu = hier)"]},{"pl":"karp","ip":"karp","de":"Karpfen","ex":["Ile kosztuje karp?","I-le kosch-TU-je karp?","Was kostet der Karpfen?"]},{"pl":"torba","ip":"TOR-ba","de":"Tasche, Tüte","ex":["Torba? – Nie, dziękuję.","TOR-ba? – nje, dschen-KU-je","Eine Tüte? – Nein, danke."]},{"pl":"reszta","ip":"RESCH-ta","de":"Rest; Wechselgeld","ex":["Reszty nie trzeba.","RESCH-ty nje TSCHE-ba","Stimmt so. (wörtlich: Wechselgeld ist nicht nötig)"]},{"pl":"promocja","ip":"pro-MO-tsja","de":"Sonderangebot","ex":["Piwo jest w promocji.","PI-wo jest f pro-MO-tsji","Das Bier ist im Angebot."]}],"dlg":[{"w":"Du","pl":"Dzień dobry! Ile kosztuje karp?","ip":"dschenj DO-bry! I-le kosch-TU-je karp?","de":"Guten Tag! Was kostet der Karpfen?"},{"w":"Verkäufer","pl":"Trzydzieści dwa złote za kilo.","ip":"tschy-DSCHESCH-tschi dwa SUO-te sa KI-lo","de":"Zweiunddreißig Złoty das Kilo."},{"w":"Du","pl":"Poproszę dwa kilo.","ip":"po-PRO-sche dwa KI-lo","de":"Zwei Kilo, bitte."},{"w":"Verkäufer","pl":"Sześćdziesiąt cztery złote. Torba?","ip":"schesch-DSCHE-schont TSCHTE-ry SUO-te. TOR-ba?","de":"Vierundsechzig Złoty. Eine Tüte?"},{"w":"Du","pl":"Nie, dziękuję. Płacę gotówką.","ip":"nje, dschen-KU-je. PUA-tse go-TUF-kon","de":"Nein, danke. Ich zahle bar."}],"scene":"Auf dem Markt, am Fischstand.","satz":[],"x":{"pl":"łuska","ip":"UUS-ka","de":"die Schuppe; vom Weihnachtskarpfen kommt sie ins Portemonnaie","t":"Ein Karpfen in der Badewanne"},"key":"łuska","boss":false},{"n":15,"t":"Wo wohnst du?","teil":"Teil 2: Erste Gespräche","sub":"der Lokativ","words":[{"pl":"mieszkam","ip":"MJESCH-kam","de":"ich wohne","ex":["Mieszkam w Niemczech.","MJESCH-kam w NJEM-tschech","Ich wohne in Deutschland."]},{"pl":"w domu","ip":"w DO-mu","de":"zu Hause","ex":["Jestem w domu.","JES-tem w DO-mu","Ich bin zu Hause."]},{"pl":"w Polsce","ip":"f POL-stse","de":"in Polen","ex":["Święta w Polsce są piękne.","SCHFJEN-ta f POL-stse sson PJENK-ne","Weihnachten in Polen ist schön."]},{"pl":"w Niemczech","ip":"w NJEM-tschech","de":"in Deutschland","ex":["Mieszkasz w Niemczech?","MJESCH-kasch w NJEM-tschech?","Wohnst du in Deutschland?"]},{"pl":"kuchnia","ip":"KUCH-nja","de":"Küche","ex":["Kto jest w kuchni?","kto jest f KUCH-nji?","Wer ist in der Küche?"]},{"pl":"pokój","ip":"PO-kuj","de":"Zimmer","ex":["To jest twój pokój.","to jest tfuj PO-kuj","Das ist dein Zimmer. (twój = dein)"]},{"pl":"praca","ip":"PRA-tsa","de":"Arbeit","ex":["Jestem w pracy.","JES-tem f PRA-tsy","Ich bin bei der Arbeit."]},{"pl":"kościół","ip":"KOSCH-tschuu","de":"Kirche","ex":["Gdzie jest kościół?","gdsche jest KOSCH-tschuu?","Wo ist die Kirche?"]},{"pl":"Warszawa","ip":"war-SCHA-wa","de":"Warschau","ex":["Mieszkam w Warszawie.","MJESCH-kam w war-SCHA-wje","Ich wohne in Warschau."]}],"dlg":[{"w":"Onkel","pl":"Gdzie mieszkasz?","ip":"gdsche MJESCH-kasch?","de":"Wo wohnst du?"},{"w":"Du","pl":"W Niemczech. A ty?","ip":"w NJEM-tschech. a ty?","de":"In Deutschland. Und du?"},{"w":"Onkel","pl":"W Warszawie. Ale święta spędzamy w Krakowie!","ip":"w war-SCHA-wje. A-le SCHFJEN-ta spen-DSA-my f kra-KO-wje!","de":"In Warschau. Aber Weihnachten verbringen wir in Krakau! (spędzamy = wir verbringen)"},{"w":"Du","pl":"Kraków jest piękny!","ip":"KRA-kuf jest PJENK-ny!","de":"Krakau ist schön!"}],"scene":"Beim Abendessen kommst du mit einem Onkel ins Gespräch.","satz":[],"x":{"pl":"pierogi","ip":"pje-RO-gi","de":"die Piroggen, gefüllte Teigtaschen","t":"Pierogi"},"key":"pierogi","boss":false},{"n":16,"t":"Wie komme ich zum Bahnhof?","teil":"Teil 2: Erste Gespräche","sub":"nach dem Weg fragen","words":[{"pl":"dworzec","ip":"DWO-schets","de":"Bahnhof","ex":["Gdzie jest dworzec?","gdsche jest DWO-schets?","Wo ist der Bahnhof?"]},{"pl":"autobus","ip":"au-TO-bus","de":"Bus","ex":["To jest autobus do Krakowa?","to jest au-TO-bus do kra-KO-wa?","Ist das der Bus nach Krakau?"]},{"pl":"pociąg","ip":"PO-tschonk","de":"Zug","ex":["pociąg do Warszawy","PO-tschonk do war-SCHA-wy","der Zug nach Warschau"]},{"pl":"bilet","ip":"BI-let","de":"Fahrkarte; Eintrittskarte","ex":["Poproszę bilet do Gdańska.","po-PRO-sche BI-let do GDANJ-ska","Eine Fahrkarte nach Danzig, bitte."]},{"pl":"prosto","ip":"PRO-sto","de":"geradeaus","ex":["Proszę iść prosto.","PRO-sche ischtsch PRO-sto","Gehen Sie geradeaus. (iść = gehen)"]},{"pl":"w lewo","ip":"w LE-wo","de":"nach links","ex":["Potem w lewo.","PO-tem w LE-wo","Dann nach links. (potem = dann)"]},{"pl":"w prawo","ip":"f PRA-wo","de":"nach rechts","ex":["Potem w prawo i prosto.","PO-tem f PRA-wo i PRO-sto","Dann nach rechts und geradeaus."]},{"pl":"daleko","ip":"da-LE-ko","de":"weit","ex":["Czy to daleko?","tschy to da-LE-ko?","Ist das weit?"]},{"pl":"blisko","ip":"BLIS-ko","de":"nah","ex":["Nie, to blisko!","nje, to BLIS-ko!","Nein, das ist nah!"]}],"dlg":[{"w":"Du","pl":"Przepraszam, gdzie jest dworzec?","ip":"psche-PRA-scham, gdsche jest DWO-schets?","de":"Entschuldigung, wo ist der Bahnhof?"},{"w":"Passantin","pl":"Proszę iść prosto, potem w lewo.","ip":"PRO-sche ischtsch PRO-sto, PO-tem w LE-wo","de":"Gehen Sie geradeaus, dann nach links."},{"w":"Du","pl":"Czy to daleko?","ip":"tschy to da-LE-ko?","de":"Ist das weit?"},{"w":"Passantin","pl":"Nie, blisko. Pięć minut.","ip":"nje, BLIS-ko. pjentsch MI-nut","de":"Nein, ganz in der Nähe. Fünf Minuten."},{"w":"Du","pl":"Dziękuję bardzo!","ip":"dschen-KU-je BAR-dso!","de":"Vielen Dank!"}],"scene":"Du suchst den Bahnhof und fragst eine Passantin.","satz":[{"pl":"Poproszę bilet do Krakowa.","ip":"po-PRO-sche BI-let do kra-KO-wa","de":"Eine Fahrkarte nach Krakau, bitte."}],"x":{"pl":"makowiec","ip":"ma-KO-wjets","de":"der Mohnstrudel","t":"Makowiec, der Mohnstrudel"},"key":"makowiec","boss":false},{"n":17,"t":"Meine Familie","teil":"Teil 2: Erste Gespräche","sub":"mein, meine, mein","words":[{"pl":"rodzina","ip":"ro-DSCHI-na","de":"Familie","ex":["To jest moja rodzina.","to jest MO-ja ro-DSCHI-na","Das ist meine Familie."]},{"pl":"mój / moja / moje","ip":"muj / MO-ja / MO-je","de":"mein / meine / mein","ex":["mój brat, moja siostra, moje dziecko","muj brat, MO-ja SCHOS-tra, MO-je DSCHETS-ko","mein Bruder, meine Schwester, mein Kind"]},{"pl":"babcia","ip":"BAP-tscha","de":"Oma","ex":["Moja babcia jest w kuchni.","MO-ja BAP-tscha jest f KUCH-nji","Meine Oma ist in der Küche."]},{"pl":"dziadek","ip":"DSCHA-dek","de":"Opa","ex":["Dziadek ma osiemdziesiąt lat.","DSCHA-dek ma o-schem-DSCHE-schont lat","Opa ist achtzig Jahre alt."]},{"pl":"brat","ip":"brat","de":"Bruder","ex":["Masz brata?","masch BRA-ta?","Hast du einen Bruder? (männliche Person im Akkusativ: brat wird zu brata)"]},{"pl":"siostra","ip":"SCHOS-tra","de":"Schwester","ex":["Moja siostra mieszka w Polsce.","MO-ja SCHOS-tra MJESCH-ka f POL-stse","Meine Schwester wohnt in Polen. (mieszka = wohnt)"]},{"pl":"mąż","ip":"monsch","de":"Ehemann","ex":["To jest mój mąż.","to jest muj monsch","Das ist mein Mann."]},{"pl":"żona","ip":"SCHO-na","de":"Ehefrau","ex":["To jest moja żona.","to jest MO-ja SCHO-na","Das ist meine Frau."]},{"pl":"teściowa","ip":"tesch-TSCHO-wa","de":"Schwiegermutter","ex":["Moja teściowa robi najlepszy barszcz!","MO-ja tesch-TSCHO-wa RO-bi naj-LEP-schy barschtsch!","Meine Schwiegermutter macht den besten Borschtsch! (robi = macht, najlepszy = der beste)"]}],"dlg":[{"w":"Babcia","pl":"Masz rodzinę w Niemczech?","ip":"masch ro-DSCHI-ne w NJEM-tschech?","de":"Hast du Familie in Deutschland?"},{"w":"Du","pl":"Tak. To jest mój brat, a to moja siostra.","ip":"tak. to jest muj brat, a to MO-ja SCHOS-tra","de":"Ja. Das ist mein Bruder, und das ist meine Schwester."},{"w":"Babcia","pl":"A to jest twoja babcia?","ip":"a to jest TFO-ja BAP-tscha?","de":"Und ist das deine Oma?"},{"w":"Du","pl":"Tak. Moja babcia ma dziewięćdziesiąt lat!","ip":"tak. MO-ja BAP-tscha ma dsche-wjen-DSCHE-schont lat!","de":"Ja. Meine Oma ist neunzig!"},{"w":"Babcia","pl":"Pięknie!","ip":"PJENK-nje!","de":"Wunderbar!"}],"scene":"Die Oma der Familie lernt dich kennen. Du zeigst ihr Fotos auf dem Handy.","satz":[],"x":{"pl":"sianko","ip":"SCHAN-ko","de":"das Heu unter der Tischdecke","t":"Heu unter der Tischdecke"},"key":"sianko","boss":false},{"n":18,"t":"Pyszne! – Das Essen loben","teil":"Teil 2: Erste Gespräche","sub":"der Dativ","words":[{"pl":"smakuje mi","ip":"sma-KU-je mi","de":"es schmeckt mir","ex":["Barszcz bardzo mi smakuje!","barschtsch BAR-dso mi sma-KU-je!","Der Borschtsch schmeckt mir sehr gut!"]},{"pl":"pyszne","ip":"PYSCH-ne","de":"köstlich, lecker (pyszny, pyszna, pyszne)","ex":["Pierogi są pyszne!","pje-RO-gi sson PYSCH-ne!","Die Piroggen sind köstlich! (pyszne passt auch bei mehreren Dingen)"]},{"pl":"podoba mi się","ip":"po-DO-ba mi sche","de":"es gefällt mir","ex":["Choinka bardzo mi się podoba.","cho-IN-ka BAR-dso mi sche po-DO-ba","Der Weihnachtsbaum gefällt mir sehr."]},{"pl":"Na zdrowie!","ip":"na SDRO-wje!","de":"Prost! Zum Wohl! Gesundheit!","ex":["Na zdrowie! Wesołych Świąt!","na SDRO-wje! we-SSO-uych schfjont!","Prost! Frohe Weihnachten!"]},{"pl":"świetnie","ip":"SCHFJET-nje","de":"super, ausgezeichnet","ex":["Jak się masz? – Świetnie!","jak sche masch? – SCHFJET-nje!","Wie geht’s dir? – Super!"]},{"pl":"Mogę pomóc?","ip":"MO-ge PO-muts?","de":"Kann ich helfen?","ex":["Mogę pomóc w kuchni?","MO-ge PO-muts f KUCH-nji?","Kann ich in der Küche helfen?"]},{"pl":"jestem najedzony / najedzona","ip":"JES-tem na-je-DSO-ny / na-je-DSO-na","de":"ich bin satt (Mann / Frau)","ex":["Dziękuję, jestem najedzona!","dschen-KU-je, JES-tem na-je-DSO-na!","Danke, ich bin satt! (eine Frau spricht)"]},{"pl":"dla","ip":"dla","de":"für","ex":["To prezent dla ciebie.","to PRE-sent dla TSCHE-bje","Das ist ein Geschenk für dich. (ciebie = dich)"]},{"pl":"za","ip":"sa","de":"für (beim Danken); zu","ex":["Dziękuję za kolację!","dschen-KU-je sa ko-LA-tsje!","Danke für das Abendessen!"]}],"dlg":[{"w":"Gastgeberin","pl":"Smakuje ci?","ip":"sma-KU-je tschi?","de":"Schmeckt es dir?"},{"w":"Du","pl":"Bardzo mi smakuje! Pierogi są pyszne!","ip":"BAR-dso mi sma-KU-je! pje-RO-gi sson PYSCH-ne!","de":"Es schmeckt mir sehr gut! Die Piroggen sind köstlich!"},{"w":"Gastgeberin","pl":"Jeszcze kawałek ryby?","ip":"JESCH-tsche ka-WA-uek RY-by?","de":"Noch ein Stück Fisch?"},{"w":"Du","pl":"Nie, dziękuję. Jestem najedzony.","ip":"nje, dschen-KU-je. JES-tem na-je-DSO-ny","de":"Nein, danke. Ich bin satt."},{"w":"Du","pl":"Dziękuję za kolację! Mogę pomóc?","ip":"dschen-KU-je sa ko-LA-tsje! MO-ge PO-muts?","de":"Danke für das Abendessen! Kann ich helfen?"},{"w":"Gastgeberin","pl":"Nie trzeba! Dziękuję!","ip":"nje TSCHE-ba! dschen-KU-je!","de":"Nicht nötig! Danke!"}],"scene":"Nach dem Essen.","satz":[],"x":{"pl":"pierwsza gwiazdka","ip":"PJERF-scha GWJAST-ka","de":"der erste Stern am Heiligabend","t":"Der erste Stern"},"key":"gwiazdka","boss":false},{"n":19,"t":"Was ist noch zu tun?","teil":"Teil 3: Bereit für die Wigilia","sub":"Verbpaare","words":[{"pl":"robić / zrobić","ip":"RO-bitsch / SRO-bitsch","de":"machen / fertig machen","ex":["Co robisz? – Robię pierogi.","tso RO-bisch? – RO-bje pje-RO-gi","Was machst du? – Ich mache Piroggen."]},{"pl":"kupić","ip":"KU-pitsch","de":"kaufen (erledigt)","ex":["Muszę kupić prezent.","MU-sche KU-pitsch PRE-sent","Ich muss ein Geschenk kaufen. (muszę = ich muss)"]},{"pl":"upiec","ip":"U-pjets","de":"backen (fertig)","ex":["Chcę upiec piernik.","chtse U-pjets PJER-njik","Ich will Lebkuchen backen."]},{"pl":"dać","ip":"datsch","de":"geben","ex":["Chcę ci dać prezent.","chtse tschi datsch PRE-sent","Ich möchte dir ein Geschenk geben."]},{"pl":"czekać","ip":"TSCHE-katsch","de":"warten","ex":["Czekam na pierwszą gwiazdkę.","TSCHE-kam na PJERF-schon GWJAST-ke","Ich warte auf den ersten Stern. (czekam = ich warte)"]},{"pl":"ubierać choinkę","ip":"u-BJE-ratsch cho-IN-ke","de":"den Weihnachtsbaum schmücken","ex":["Teraz ubieramy choinkę!","TE-ras u-bje-RA-my cho-IN-ke!","Jetzt schmücken wir den Baum! (ubieramy = wir schmücken)"]},{"pl":"pakować","ip":"pa-KO-watsch","de":"einpacken","ex":["Pakuję prezenty.","pa-KU-je pre-SEN-ty","Ich packe Geschenke ein."]},{"pl":"teraz","ip":"TE-ras","de":"jetzt","ex":["Teraz nie mogę.","TE-ras nje MO-ge","Jetzt kann ich nicht."]},{"pl":"już","ip":"jusch","de":"schon; gleich","ex":["Już idę!","jusch I-de!","Ich komme schon! (idę = ich gehe)"]}],"dlg":[{"w":"Gastgeberin","pl":"Co robisz?","ip":"tso RO-bisch?","de":"Was machst du?"},{"w":"Du","pl":"Pakuję prezenty. Mogę pomóc?","ip":"pa-KU-je pre-SEN-ty. MO-ge PO-muts?","de":"Ich packe Geschenke ein. Kann ich helfen?"},{"w":"Gastgeberin","pl":"Tak! Muszę jeszcze upiec makowiec i kupić karpia.","ip":"tak! MU-sche JESCH-tsche U-pjets ma-KO-wjets i KU-pitsch KAR-pja","de":"Ja! Ich muss noch den Mohnstrudel backen und den Karpfen kaufen. (karpia: Akkusativ von karp, wie brata in Türchen 17)"},{"w":"Du","pl":"Ja kupię karpia!","ip":"ja KU-pje KAR-pja!","de":"Ich kaufe den Karpfen! (kupię = ich werde kaufen, mehr dazu im Türchen 23)"},{"w":"Gastgeberin","pl":"Świetnie! Dziękuję!","ip":"SCHFJET-nje! dschen-KU-je!","de":"Super! Danke!"}],"scene":"Kurz vor Heiligabend. Die Gastgeberin hat viel zu tun.","satz":[],"x":{"pl":"Gwiazdor","ip":"GWJAS-dor","de":"der Sternenmann, Gabenbringer in Großpolen und Pommern","t":"Wer bringt die Geschenke?"},"key":"Gwiazdor","boss":false},{"n":20,"t":"Gestern, heute, morgen","teil":"Teil 3: Bereit für die Wigilia","sub":"die Vergangenheit","words":[{"pl":"byłem / byłam","ip":"BY-uem / BY-uam","de":"ich war (Mann / Frau)","ex":["Byłem w Krakowie.","BY-uem f kra-KO-wje","Ich war in Krakau. (ein Mann spricht)"]},{"pl":"byłeś / byłaś","ip":"BY-uesch / BY-uasch","de":"du warst (zu einem Mann / einer Frau)","ex":["Byłaś w Polsce?","BY-uasch f POL-stse?","Warst du in Polen? (zu einer Frau)"]},{"pl":"był / była","ip":"byu / BY-ua","de":"er war / sie war","ex":["Barszcz był pyszny!","barschtsch byu PYSCH-ny!","Der Borschtsch war köstlich!"]},{"pl":"wczoraj","ip":"FTSCHO-raj","de":"gestern","ex":["Wczoraj byłam w pracy.","FTSCHO-raj BY-uam f PRA-tsy","Gestern war ich bei der Arbeit. (eine Frau spricht)"]},{"pl":"dzisiaj","ip":"DSCHI-schaj","de":"heute","ex":["Dzisiaj jest zimno.","DSCHI-schaj jest SCHIM-no","Heute ist es kalt."]},{"pl":"jutro","ip":"JUT-ro","de":"morgen","ex":["Do jutra!","do JUT-ra!","Bis morgen!"]},{"pl":"rok temu","ip":"rok TE-mu","de":"vor einem Jahr","ex":["Rok temu byłem w Polsce.","rok TE-mu BY-uem f POL-stse","Vor einem Jahr war ich in Polen."]},{"pl":"zrobiłem / zrobiłam","ip":"sro-BI-uem / sro-BI-uam","de":"ich habe gemacht (Mann / Frau)","ex":["Zrobiłam pierogi!","sro-BI-uam pje-RO-gi!","Ich habe Piroggen gemacht!"]},{"pl":"śpiewać","ip":"SCHPJE-watsch","de":"singen","ex":["Lubię śpiewać kolędy.","LU-bje SCHPJE-watsch ko-LEN-dy","Ich singe gern Weihnachtslieder. (kolędy = Weihnachtslieder)"]}],"dlg":[{"w":"Onkel","pl":"Wczoraj kolacja była świetna!","ip":"FTSCHO-raj ko-LA-tsja BY-ua SCHFJET-na!","de":"Gestern war das Abendessen super!"},{"w":"Du","pl":"Tak! Barszcz był pyszny. A pierogi zrobiłem ja!","ip":"tak! barschtsch byu PYSCH-ny. a pje-RO-gi sro-BI-uem ja!","de":"Ja! Der Borschtsch war köstlich. Und die Piroggen habe ich gemacht!"},{"w":"Onkel","pl":"Brawo! Byłeś już w Polsce na święta?","ip":"BRA-wo! BY-uesch jusch f POL-stse na SCHFJEN-ta?","de":"Bravo! Warst du schon mal an Weihnachten in Polen?"},{"w":"Du","pl":"Nie, to pierwszy raz! Ale rok temu byłem w Krakowie.","ip":"nje, to PJERF-schy ras! A-le rok TE-mu BY-uem f kra-KO-wje","de":"Nein, das ist das erste Mal! Aber vor einem Jahr war ich in Krakau. (pierwszy raz = das erste Mal)"}],"scene":"Am Morgen nach einem Familienabend. Bist du eine Frau, sagst du „zrobiłam“ und „byłam“, und der Onkel fragt „Byłaś“.","satz":[],"x":{"pl":"kolęda","ip":"ko-LEN-da","de":"das Weihnachtslied","t":"Kolędy, die Weihnachtslieder"},"key":"kolęda","boss":false},{"n":21,"t":"Życzę ci … – Deine Wünsche","teil":"Teil 3: Bereit für die Wigilia","sub":"Wünsche und der Vokativ","words":[{"pl":"życzę","ip":"SCHY-tsche","de":"ich wünsche","ex":["Życzę ci wszystkiego dobrego!","SCHY-tsche tschi fschyst-KJE-go do-BRE-go!","Ich wünsche dir alles Gute!"]},{"pl":"zdrowie","ip":"SDRO-wje","de":"Gesundheit","ex":["Życzę ci zdrowia.","SCHY-tsche tschi SDRO-wja","Ich wünsche dir Gesundheit."]},{"pl":"spokój","ip":"SPO-kuj","de":"Ruhe, Frieden","ex":["Życzę spokoju i radości.","SCHY-tsche spo-KO-ju i ra-DOSCH-tschi","Ich wünsche Ruhe und Freude."]},{"pl":"miłość","ip":"MI-uoschtsch","de":"Liebe","ex":["Dużo miłości!","DU-scho mi-UOSCH-tschi!","Viel Liebe!"]},{"pl":"radość","ip":"RA-doschtsch","de":"Freude","ex":["Dużo radości w nowym roku!","DU-scho ra-DOSCH-tschi w NO-wym RO-ku!","Viel Freude im neuen Jahr!"]},{"pl":"Wszystkiego najlepszego!","ip":"fschyst-KJE-go naj-lep-SCHE-go!","de":"Alles Gute! (auch zum Geburtstag)","ex":["Wszystkiego najlepszego, babciu!","fschyst-KJE-go naj-lep-SCHE-go, BAP-tschu!","Alles Gute, Oma!"]},{"pl":"wzajemnie","ip":"wsa-JEM-nje","de":"gleichfalls","ex":["Wesołych Świąt! – Wzajemnie!","we-SSO-uych schfjont! – wsa-JEM-nje!","Frohe Weihnachten! – Gleichfalls!"]},{"pl":"kochany / kochana","ip":"ko-CHA-ny / ko-CHA-na","de":"lieb (männlich / weiblich)","ex":["Kochana Mamo!","ko-CHA-na MA-mo!","Liebe Mama! (für Menschen, die dir nahestehen)"]},{"pl":"Zdrowych, spokojnych Świąt!","ip":"SDRO-wych, spo-KOJ-nych schfjont!","de":"Gesunde, friedliche Weihnachten!","ex":["Zdrowych, spokojnych Świąt dla całej rodziny!","SDRO-wych, spo-KOJ-nych schfjont dla TSA-uej ro-DSCHI-ny!","Gesunde, friedliche Weihnachten für die ganze Familie!"]}],"dlg":[{"w":"Oma","pl":"Wesołych Świąt!","ip":"we-SSO-uych schfjont!","de":"Frohe Weihnachten!"},{"w":"Du","pl":"Wzajemnie! Kochana babciu, życzę ci zdrowia i spokoju.","ip":"wsa-JEM-nje! ko-CHA-na BAP-tschu, SCHY-tsche tschi SDRO-wja i spo-KO-ju","de":"Gleichfalls! Liebe Oma, ich wünsche dir Gesundheit und Ruhe."},{"w":"Oma","pl":"Dziękuję, kochana! Wszystkiego najlepszego!","ip":"dschen-KU-je, ko-CHA-na! fschyst-KJE-go naj-lep-SCHE-go!","de":"Danke, meine Liebe! Alles Gute!"},{"w":"Du","pl":"Dziękuję, babciu!","ip":"dschen-KU-je, BAP-tschu!","de":"Danke, Oma!"}],"scene":"Ein Besuch bei der Oma vor den Feiertagen. Bist du ein Mann, sagt sie „kochany“.","satz":[{"pl":"Życzę ci zdrowia i radości.","ip":"SCHY-tsche tschi SDRO-wja i ra-DOSCH-tschi","de":"Ich wünsche dir Gesundheit und Freude."}],"x":{"pl":"kolędnicy","ip":"ko-lend-NJI-tsy","de":"die verkleideten Sternsinger","t":"Die Sternsinger mit dem Turoń"},"key":"kolędnicy","boss":false},{"n":22,"t":"Co słychać? – Smalltalk","teil":"Teil 3: Bereit für die Wigilia","sub":"kleine Wörter, große Wirkung","words":[{"pl":"Co słychać?","ip":"tso SSUY-chatsch?","de":"Wie geht’s? Was gibt’s Neues?","ex":["Cześć! Co słychać? – Dobrze!","tscheschtsch! tso SSUY-chatsch? – DOB-sche!","Hallo! Wie geht’s? – Gut!"]},{"pl":"Skąd jesteś?","ip":"skont JES-tesch?","de":"Woher kommst du?","ex":["Skąd jesteś? – Z Niemiec.","skont JES-tesch? – s NJE-mjets","Woher kommst du? – Aus Deutschland."]},{"pl":"pracuję","ip":"pra-TSU-je","de":"ich arbeite","ex":["Pracuję w sklepie.","pra-TSU-je f SKLE-pje","Ich arbeite in einem Laden. (w sklepie = im Laden)"]},{"pl":"uczę się polskiego","ip":"U-tsche sche pol-SKJE-go","de":"ich lerne Polnisch","ex":["Uczę się polskiego dla rodziny.","U-tsche sche pol-SKJE-go dla ro-DSCHI-ny","Ich lerne Polnisch für die Familie."]},{"pl":"naprawdę","ip":"na-PRAW-de","de":"wirklich","ex":["Naprawdę? Super!","na-PRAW-de? SSU-per!","Wirklich? Super!"]},{"pl":"ciekawe","ip":"tsche-KA-we","de":"interessant (ciekawy, ciekawa, ciekawe)","ex":["To bardzo ciekawe!","to BAR-dso tsche-KA-we!","Das ist sehr interessant!"]},{"pl":"oczywiście","ip":"o-tschy-WISCH-tsche","de":"natürlich, selbstverständlich","ex":["Mogę pomóc? – Oczywiście!","MO-ge PO-muts? – o-tschy-WISCH-tsche!","Kann ich helfen? – Natürlich!"]},{"pl":"może","ip":"MO-sche","de":"vielleicht","ex":["Może jutro?","MO-sche JUT-ro?","Vielleicht morgen?"]},{"pl":"chyba","ip":"CHY-ba","de":"wohl, ich glaube","ex":["Chyba tak.","CHY-ba tak","Ich glaube schon."]}],"dlg":[{"w":"Cousin","pl":"Cześć! Co słychać?","ip":"tscheschtsch! tso SSUY-chatsch?","de":"Hallo! Wie geht’s?"},{"w":"Du","pl":"Dobrze, dziękuję! A u ciebie?","ip":"DOB-sche, dschen-KU-je! a u TSCHE-bje?","de":"Gut, danke! Und bei dir?"},{"w":"Cousin","pl":"Też dobrze. Skąd jesteś?","ip":"tesch DOB-sche. skont JES-tesch?","de":"Auch gut. Woher kommst du?"},{"w":"Du","pl":"Z Niemiec. Uczę się polskiego, bo lubię Polskę.","ip":"s NJE-mjets. U-tsche sche pol-SKJE-go, bo LU-bje POL-ske","de":"Aus Deutschland. Ich lerne Polnisch, weil ich Polen mag."},{"w":"Cousin","pl":"Naprawdę? Mówisz bardzo dobrze!","ip":"na-PRAW-de? MU-wisch BAR-dso DOB-sche!","de":"Wirklich? Du sprichst sehr gut!"},{"w":"Du","pl":"Dziękuję! A gdzie pracujesz?","ip":"dschen-KU-je! a gdsche pra-TSU-jesch?","de":"Danke! Und wo arbeitest du?"},{"w":"Cousin","pl":"W Warszawie.","ip":"w war-SCHA-wje","de":"In Warschau."},{"w":"Du","pl":"Ciekawe! Rok temu byłem w Warszawie.","ip":"tsche-KA-we! rok TE-mu BY-uem w war-SCHA-wje","de":"Interessant! Vor einem Jahr war ich in Warschau."}],"scene":"Ein Cousin der Familie setzt sich neben dich. Bist du eine Frau, sagst du „byłam“.","satz":[{"pl":"Uczę się polskiego, bo …","ip":"U-tsche sche pol-SKJE-go, bo","de":"Ich lerne Polnisch, weil …"}],"x":{"pl":"zwierzęta","ip":"swje-SCHEN-ta","de":"die Tiere (ein Tier: zwierzę)","t":"Wenn die Tiere sprechen"},"key":"zwierzęta","boss":false},{"n":23,"t":"Morgen ist es so weit – die Generalprobe","teil":"Teil 3: Bereit für die Wigilia","sub":"die Zukunft","words":[{"pl":"będę","ip":"BEN-de","de":"ich werde; ich werde sein","ex":["Będę w Polsce na święta.","BEN-de f POL-stse na SCHFJEN-ta","Ich werde Weihnachten in Polen sein."]},{"pl":"będziesz","ip":"BEN-dschesch","de":"du wirst; du wirst sein","ex":["Będziesz w domu?","BEN-dschesch w DO-mu?","Wirst du zu Hause sein?"]},{"pl":"będzie","ip":"BEN-dsche","de":"er / sie / es wird; wird sein","ex":["Jutro będzie śnieg.","JUT-ro BEN-dsche schnjek","Morgen gibt es Schnee."]},{"pl":"pójdę","ip":"PUJ-de","de":"ich werde gehen","ex":["Pójdę na pasterkę.","PUJ-de na pas-TER-ke","Ich gehe zur Christmette."]},{"pl":"przyjadę","ip":"pschy-JA-de","de":"ich werde kommen (mit Auto, Bus, Zug)","ex":["Przyjadę pociągiem.","pschy-JA-de po-TSCHON-gjem","Ich komme mit dem Zug. (pociągiem = mit dem Zug, Instrumental aus Türchen 13)"]},{"pl":"o północy","ip":"o puu-NO-tsy","de":"um Mitternacht","ex":["Pasterka jest o północy.","pas-TER-ka jest o puu-NO-tsy","Die Christmette ist um Mitternacht."]},{"pl":"w przyszłym roku","ip":"f PSCHYSCH-uym RO-ku","de":"nächstes Jahr","ex":["W przyszłym roku przyjadę znowu!","f PSCHYSCH-uym RO-ku pschy-JA-de SNO-wu!","Nächstes Jahr komme ich wieder! (znowu = wieder)"]},{"pl":"pierwszy dzień świąt","ip":"PJERF-schy dschenj schfjont","de":"der erste Weihnachtsfeiertag","ex":["Pierwszy dzień świąt jest spokojny.","PJERF-schy dschenj schfjont jest spo-KOJ-ny","Der erste Feiertag ist ruhig. (spokojny = ruhig)"]},{"pl":"drugi dzień świąt","ip":"DRU-gi dschenj schfjont","de":"der zweite Weihnachtsfeiertag","ex":["Będziesz w domu w drugi dzień świąt?","BEN-dschesch w DO-mu w DRU-gi dschenj schfjont?","Bist du am zweiten Feiertag zu Hause?"]}],"dlg":[{"w":"Gastgeberin","pl":"Kiedy przyjedziesz?","ip":"KJE-dy pschy-JE-dschesch?","de":"Wann kommst du? (kiedy = wann)"},{"w":"Du","pl":"Przyjadę jutro pociągiem.","ip":"pschy-JA-de JUT-ro po-TSCHON-gjem","de":"Ich komme morgen mit dem Zug."},{"w":"Gastgeberin","pl":"Świetnie! Pójdziesz z nami na pasterkę?","ip":"SCHFJET-nje! PUJ-dschesch s NA-mi na pas-TER-ke?","de":"Super! Gehst du mit uns zur Christmette? (z nami = mit uns)"},{"w":"Du","pl":"Oczywiście! Będę śpiewać kolędy!","ip":"o-tschy-WISCH-tsche! BEN-de SCHPJE-watsch ko-LEN-dy!","de":"Natürlich! Ich werde Weihnachtslieder singen!"},{"w":"Gastgeberin","pl":"Do jutra!","ip":"do JUT-ra!","de":"Bis morgen!"},{"w":"Du","pl":"Do jutra!","ip":"do JUT-ra!","de":"Bis morgen!"}],"scene":"Am Telefon, am Tag vor Heiligabend. Die Gastgeberin fragt nach deinen Plänen.","satz":[],"x":{"pl":"pasterka","ip":"pas-TER-ka","de":"die Christmette in der Heiligen Nacht","t":"Pasterka, die Messe der Hirten"},"key":"pasterka","boss":"Generalprobe"},{"n":24,"t":"Wigilia – dein großer Abend","teil":"Teil 3: Bereit für die Wigilia","sub":"dein Drehbuch für den Abend","words":[{"pl":"łamać się opłatkiem","ip":"UA-matsch sche o-PUAT-kjem","de":"die Oblate miteinander teilen","ex":["Teraz łamiemy się opłatkiem.","TE-ras ua-MJE-my sche o-PUAT-kjem","Jetzt teilen wir die Oblate. (łamiemy się = wir teilen · opłatkiem = Instrumental)"]},{"pl":"zaproszenie","ip":"sa-pro-SCHE-nje","de":"Einladung","ex":["Dziękuję za zaproszenie!","dschen-KU-je sa sa-pro-SCHE-nje!","Danke für die Einladung!"]},{"pl":"razem","ip":"RA-sem","de":"zusammen","ex":["Jesteśmy razem.","jes-TESCH-my RA-sem","Wir sind zusammen. (jesteśmy = wir sind)"]},{"pl":"pod choinką","ip":"pot cho-IN-kon","de":"unter dem Weihnachtsbaum","ex":["Prezenty są pod choinką!","pre-SEN-ty sson pot cho-IN-kon!","Die Geschenke liegen unter dem Baum!"]},{"pl":"wszyscy","ip":"FSCHYS-tsy","de":"alle","ex":["Wszyscy są przy stole.","FSCHYS-tsy sson pschy STO-le","Alle sind am Tisch. (przy stole = am Tisch)"]},{"pl":"Szczęśliwego Nowego Roku!","ip":"schtschensch-li-WE-go no-WE-go RO-ku!","de":"Ein glückliches neues Jahr!","ex":["Wesołych Świąt i Szczęśliwego Nowego Roku!","we-SSO-uych schfjont i schtschensch-li-WE-go no-WE-go RO-ku!","Frohe Weihnachten und ein glückliches neues Jahr!"]},{"pl":"Do siego roku!","ip":"do SCHE-go RO-ku!","de":"Guten Rutsch!","ex":["Do siego roku, babciu!","do SCHE-go RO-ku, BAP-tschu!","Guten Rutsch, Oma!"]},{"pl":"Sylwester","ip":"ssyl-WES-ter","de":"Silvester","ex":["Gdzie będziesz w Sylwestra?","gdsche BEN-dschesch f ssyl-WES-tra?","Wo bist du an Silvester?"]},{"pl":"Trzech Króli","ip":"tschech KRU-li","de":"Heilige Drei Könige (6. Januar)","ex":["Choinka stoi do Trzech Króli.","cho-IN-ka STO-i do tschech KRU-li","Der Baum bleibt bis Heilige Drei Könige stehen. (stoi = steht)"]}],"dlg":[{"w":"Schwiegermutter","pl":"Życzę ci zdrowia i szczęścia, kochana.","ip":"SCHY-tsche tschi SDRO-wja i SCHTSCHENSCH-tscha, ko-CHA-na","de":"Ich wünsche dir Gesundheit und Glück, meine Liebe. (szczęścia = Glück)"},{"w":"Du","pl":"Dziękuję! Ja życzę pani spokoju i radości.","ip":"dschen-KU-je! ja SCHY-tsche PA-ni spo-KO-ju i ra-DOSCH-tschi","de":"Danke! Ich wünsche Ihnen Ruhe und Freude."},{"w":"Schwiegermutter","pl":"Dziękuję. Wesołych Świąt!","ip":"dschen-KU-je. we-SSO-uych schfjont!","de":"Danke. Frohe Weihnachten!"},{"w":"Du","pl":"Dziękuję, wzajemnie!","ip":"dschen-KU-je, wsa-JEM-nje!","de":"Danke, gleichfalls!"}],"scene":"Ihr brecht euch gegenseitig ein Stück von der Oblate ab.","satz":[{"pl":"Zdrowia i radości!","ip":"SDRO-wja i ra-DOSCH-tschi","de":"Gesundheit und Freude!"},{"pl":"Życzę ci zdrowia, spokoju i radości.","ip":"SCHY-tsche tschi SDRO-wja, spo-KO-ju i ra-DOSCH-tschi","de":"Ich wünsche dir Gesundheit, Ruhe und Freude."},{"pl":"Życzę ci zdrowych, spokojnych Świąt i wszystkiego najlepszego w nowym roku.","ip":"SCHY-tsche tschi SDRO-wych, spo-KOJ-nych schfjont i fschyst-KJE-go naj-lep-SCHE-go w NO-wym RO-ku","de":"Ich wünsche dir gesunde, friedliche Weihnachten und alles Gute im neuen Jahr."}],"x":{"pl":"Wigilia","ip":"wi-GI-lja","de":"der Heiligabend","t":"Wigilia"},"key":"Wigilia","boss":false}]};
+</script>
+<script>
+(function(){
+'use strict';
+var VERSION='6e32a951a2';
+var DATA=window.APPDATA, LV=DATA.levels;
+function lvl(n){return LV[n-1];}
+
+/* ---------- salvataggio sul telefono ---------- */
+var KEY='polnisch-adventskalender-v1';
+function fresh(){return {stars:{},unlocked:1,streak:0,last:null};}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars){if(!s.unlocked)s.unlocked=1;return s;}}catch(e){}return fresh();}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function firstUndone(){var n=1;while(n<=24&&state.stars[n])n++;return n;}          /* 25 = tutto fatto */
+function maxOpen(){return Math.min(24,Math.max(state.unlocked||1,firstUndone()));}
+function playable(n){return n<=maxOpen();}
+function currentLvl(){for(var n=1;n<=maxOpen();n++){if(!state.stars[n])return n;}return 25;}
+function totalStars(){var t=0;for(var k in state.stars)t+=state.stars[k];return t;}
+function dayStr(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function today(){return dayStr(new Date());}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return dayStr(d);}
+
+/* ---------- parola chiave: minuscolo, senza segni (ł = l) ---------- */
+function norm(s){s=String(s).toLowerCase().replace(/ł/g,'l').trim();try{s=s.normalize('NFD').replace(/[̀-ͯ]/g,'');}catch(e){}return s.replace(/\s+/g,' ');}
+function levelForKey(k){k=norm(k);if(!k)return 0;for(var i=0;i<LV.length;i++){if(norm(LV[i].key)===k)return LV[i].n;}return 0;}
+
+/* ---------- voce polacca del telefono ---------- */
+var plVoice=null,hasTTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+function pickVoice(){try{var v=speechSynthesis.getVoices(),best=null;for(var i=0;i<v.length;i++){if(/^pl([-_]|$)/i.test(v[i].lang)){if(!best||v[i].localService)best=v[i];}}plVoice=best;}catch(e){}}
+if(hasTTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e2){}}}
+var unlockedTTS=false;
+function unlockTTS(){if(unlockedTTS||!hasTTS)return;unlockedTTS=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pl-PL';speechSynthesis.speak(u);}catch(e){}}
+document.addEventListener('click',unlockTTS,true);
+function say(t){if(!hasTTS)return;if(!plVoice)pickVoice();try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(t).replace(/_+/g,' '));u.lang='pl-PL';if(plVoice)u.voice=plVoice;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- aiuti ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function short(de){var s=String(de).replace(/\s*\([^)]*\)/g,'').trim();return s||String(de);}   /* senza le note fra parentesi */
+var STAR_ON='<svg viewBox="0 0 24 24"><path fill="#f4c34f" stroke="#a8701a" stroke-width="1.2" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+var STAR_OFF='<svg viewBox="0 0 24 24"><path fill="#3a4863" stroke="#5c6d8c" stroke-width="1.2" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+var STAR_OFF_PAPER='<svg viewBox="0 0 24 24"><path fill="#e4ddd0" stroke="#cfc6b6" stroke-width="1.2" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+function stars(n,off){var s='';for(var i=1;i<=3;i++)s+=(i<=n?STAR_ON:(off||STAR_OFF));return s;}
+function tree(){return '<svg class="tree" viewBox="0 0 30 38"><path fill="#1f5c47" d="M15 2l9 12h-4l8 11h-5l6 8H1l6-8H2l8-11H6z"/><rect x="13" y="32" width="4" height="5" fill="#5a3b22"/><circle cx="12" cy="20" r="1.6" fill="#f4c34f"/><circle cx="19" cy="26" r="1.6" fill="#d42a3f"/><circle cx="16" cy="13" r="1.4" fill="#ffffff"/></svg>';}
+
+/* ---------- mappa ---------- */
+var STEP=104,PADB=120,PADT=210,pts=[];
+function pathD(p){if(p.length<2)return '';var d='M'+p[0].x.toFixed(1)+' '+p[0].y.toFixed(1);
+  for(var i=0;i<p.length-1;i++){var p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    d+=' C'+(p1.x+(p2.x-p0.x)/6).toFixed(1)+' '+(p1.y+(p2.y-p0.y)/6).toFixed(1)+' '+(p2.x-(p3.x-p1.x)/6).toFixed(1)+' '+(p2.y-(p3.y-p1.y)/6).toFixed(1)+' '+p2.x.toFixed(1)+' '+p2.y.toFixed(1);}
+  return d;}
+function renderMap(popN){
+  var map=$('map'),w=map.clientWidth||360,H=PADT+PADB+23*STEP,amp=Math.min(w*0.27,118),cur=currentLvl(),mo=maxOpen();
+  map.style.height=H+'px';
+  pts=LV.map(function(L,i){return {x:w/2+Math.sin(i*0.82+0.3)*amp,y:H-PADB-i*STEP};});
+  var full=pathD(pts),done=pathD(pts.slice(0,mo));
+  var h='<svg class="road" viewBox="0 0 '+w+' '+H+'" aria-hidden="true">'+
+   '<path d="'+full+'" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="24" stroke-linecap="round" transform="translate(0 5)"/>'+
+   '<path d="'+full+'" fill="none" stroke="#2c3852" stroke-width="20" stroke-linecap="round"/>'+
+   '<path d="'+full+'" fill="none" stroke="#4a5a77" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 16"/>'+
+   (mo>1?'<path d="'+done+'" fill="none" stroke="#f6f8fc" stroke-width="20" stroke-linecap="round"/>'+
+   '<path d="'+done+'" fill="none" stroke="#d42a3f" stroke-width="20" stroke-dasharray="11 13"/>':'')+'</svg>';
+  for(var t=0;t<24;t+=2){var p=pts[t],side=(p.x>w/2)?-1:1,tx=w/2+side*(amp+38+((t*37)%28)),ty=p.y-STEP*0.45;
+    if(tx>18&&tx<w-18)h+='<div style="position:absolute;left:'+tx.toFixed(0)+'px;top:'+ty.toFixed(0)+'px">'+tree()+'</div>';}
+  var lastTeil='';
+  LV.forEach(function(L,i){if(L.teil&&L.teil!==lastTeil){lastTeil=L.teil;var pp=pts[i],left=pp.x<w/2;
+    h+='<div class="part" style="top:'+(pp.y-6).toFixed(0)+'px;'+(left?'right:0':'left:0')+'">'+esc(L.teil.replace(':',' ·'))+'</div>';}});
+  h+='<div class="summit" style="top:'+(pts[23].y-158).toFixed(0)+'px"><b>Wigilia</b>der erste Stern am Himmel</div>';
+  h+='<div class="startlbl" style="top:'+(pts[0].y+62).toFixed(0)+'px">START</div>';
+  LV.forEach(function(L,i){var n=L.n,st=state.stars[n]||0,cls=st?'done':(playable(n)?'open':'locked');
+    var wc='nw'+(L.boss?' boss':'')+(n===24?' final':'')+(n===cur?' current':'')+(n===popN?' pop':'');
+    h+='<div class="'+wc+'" style="left:'+pts[i].x.toFixed(1)+'px;top:'+pts[i].y.toFixed(1)+'px">'+
+      (n===cur?'<div class="tag">Spielen</div>':'')+
+      '<button class="node '+cls+'" data-n="'+n+'" aria-label="Level '+n+(st?', '+st+' Sterne':(cls==='locked'?', gesperrt':''))+'">'+(cls==='locked'&&n!==24?LOCK:n)+'</button>'+
+      (st?'<div class="stars">'+stars(st)+'</div>':'')+'</div>';});
+  map.innerHTML=h;
+  $('starCount').textContent=totalStars()+'/72';
+  $('streak').textContent=state.streak||0;
+  var hint=$('hint');
+  if(!totalStars()&&(state.unlocked||1)<=1){hint.innerHTML='Zu jedem Türchen deines Buches gibt es hier ein Level. Fängst du nicht mit Türchen 1 an? Tippe das <b>Schlüsselwort</b> deines Türchens im <button data-act="menu">Menü</button> ein.';hint.hidden=false;}
+  else hint.hidden=true;
+}
+function scrollToCurrent(smooth){var cur=Math.min(currentLvl(),24),map=$('map');if(!pts.length)return;
+  var y=map.getBoundingClientRect().top+window.scrollY+pts[cur-1].y-window.innerHeight*0.58;
+  try{window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'});}catch(e){window.scrollTo(0,Math.max(0,y));}}
+$('map').addEventListener('click',function(e){var b=e.target.closest('.node');if(b)openLevel(+b.getAttribute('data-n'));});
+$('hint').addEventListener('click',function(e){if(e.target.closest('[data-act="menu"]'))openMenu();});
+
+/* ---------- fogli ---------- */
+function openSheet(html){$('sheet').innerHTML=html;$('sheet').hidden=false;$('backdrop').hidden=false;$('sheet').scrollTop=0;}
+function closeSheet(){$('sheet').hidden=true;$('backdrop').hidden=true;}
+$('backdrop').addEventListener('click',closeSheet);
+function openLevel(n){var L=lvl(n),st=state.stars[n]||0,html;
+  html='<div class="eyebrow">Level '+n+(L.boss?' · '+esc(L.boss):'')+'</div><h2>'+esc(L.t)+'</h2>'+(L.sub?'<p>Heute verstehst du: '+esc(L.sub)+'</p>':'');
+  if(st)html+='<div class="bigstars">'+stars(st,STAR_OFF_PAPER)+'</div>';
+  if(!playable(n)){html+='<p><b>Noch zu.</b> Schaffe zuerst Level '+(maxOpen())+'. Hast du das Türchen '+n+' im Buch schon gelesen? Dann tippe sein Schlüsselwort im Menü ein.</p>'+
+    '<div class="row"><button class="btn ghost" data-act="close">Zurück</button><button class="btn" data-act="menu">Schlüsselwort</button></div>';}
+  else{html+='<button class="btn" data-act="play" data-n="'+n+'">'+(st?'Noch einmal spielen':'Los geht’s')+'</button>';}
+  openSheet(html);}
+function voiceLine(){if(!hasTTS)return '<p class="voice" style="color:var(--bad-deep)">Dein Browser kann keine Wörter vorlesen.</p>';
+  return plVoice?'<p class="voice" style="color:var(--ok-deep)">✓ Polnische Stimme gefunden: '+esc(plVoice.name)+'</p>':'<p class="voice" style="color:var(--bad-deep)">Keine polnische Stimme gefunden.</p>';}
+function openMenu(){
+  openSheet('<div class="eyebrow">Menü</div><h2>Schlüsselwort</h2>'+
+   '<p>Unter jedem Türchen im Buch steht ein Schlüsselwort. Tippe das Schlüsselwort deines Türchens ein: Dann sind alle Level bis dorthin offen. Das hilft beim Expressweg und wenn dein Handy die Fortschritte gelöscht hat.</p>'+
+   '<form class="keyrow" id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="z. B. roraty" aria-label="Schlüsselwort"><button class="btn" type="submit">Öffnen</button></form>'+
+   '<div id="keyMsg"></div>'+
+   '<h3>Als App auf den Bildschirm</h3>'+
+   '<ol><li><b>Android (Chrome):</b> oben rechts auf <b>⋮</b> tippen, dann <b>Zum Startbildschirm hinzufügen</b> oder <b>App installieren</b>.</li>'+
+   '<li><b>iPhone (Safari):</b> auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>Zum Home-Bildschirm</b>.</li></ol>'+
+   '<h3>Die polnische Stimme</h3>'+voiceLine()+
+   '<p class="small">Die Wörter spricht die polnische Computerstimme deines Handys. Hörst du nichts, prüfe die Lautstärke. Auf Android findest du die Stimme unter Einstellungen › Text-in-Sprache-Ausgabe › Google › Sprachdaten installieren › Polnisch. Auf dem iPhone ist sie meistens schon dabei (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen).</p>'+
+   '<button class="btn ghost" data-act="test">Stimme testen: „Dzień dobry!“</button>'+
+   '<h3>Deine Daten</h3><p class="small">Die App braucht kein Konto und zeigt keine Werbung. Deine Fortschritte werden nur auf diesem Handy gespeichert.</p>'+
+   '<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="reset">Fortschritt löschen</button><button class="btn" data-act="close">Fertig</button></div>'+
+   '<p class="small" style="margin-top:14px;text-align:center">Zum Buch „Polnisch lernen Adventskalender“ von Marta Sommerfeld · Version '+VERSION+'</p>');
+  $('keyForm').addEventListener('submit',function(e){e.preventDefault();tryKey($('keyIn').value);});}
+function tryKey(v){var n=levelForKey(v),m=$('keyMsg');
+  if(!n){m.innerHTML='<p class="msg bad">Dieses Schlüsselwort kenne ich nicht. Du findest es im Buch unter „Geschafft!“ bei jedem Türchen.</p>';return;}
+  state.unlocked=Math.max(state.unlocked||1,n);save();renderMap();
+  m.innerHTML='<p class="msg ok">Richtig! Level 1 bis '+n+' sind jetzt offen.</p>';
+  setTimeout(function(){closeSheet();scrollToCurrent(true);},1400);}
+$('menuBtn').addEventListener('click',openMenu);
+$('sheet').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act');
+  if(a==='close')closeSheet();
+  else if(a==='menu')openMenu();
+  else if(a==='test')say('Dzień dobry!');
+  else if(a==='play'){closeSheet();startLevel(+b.getAttribute('data-n'));}
+  else if(a==='reset'){if(b.getAttribute('data-sure')){state=fresh();save();closeSheet();renderMap();scrollToCurrent(true);}else{b.setAttribute('data-sure','1');b.textContent='Wirklich löschen?';b.classList.remove('ghost');b.classList.add('bad');}}});
+
+/* ---------- esercizi, ricavati dal libro ---------- */
+/* la lettera che manca: i suoni polacchi e i loro "falsi amici" */
+var GR=['szcz','rz','sz','cz','ch','ż','ź','ś','ć','ń','ł','ó','ą','ę','dż','dź','dz'];
+var CONF={szcz:['szcz','sz','cz'],rz:['rz','ż','sz'],sz:['sz','s','ż'],cz:['cz','c','ć'],ch:['ch','h','k'],'ż':['ż','rz','z'],'ź':['ź','ż','z'],
+  'ś':['ś','sz','s'],'ć':['ć','cz','c'],'ń':['ń','n','ni'],'ł':['ł','l','u'],'ó':['ó','u','o'],'ą':['ą','ę','o'],'ę':['ę','ą','e'],'dż':['dż','dź','ż'],'dź':['dź','dż','dz'],dz:['dz','c','dż']};
+function letterTasks(L){var out=[];
+  L.words.forEach(function(w){var s=w.pl;if(s.length>18)return;
+    for(var g=0;g<GR.length;g++){var i=s.indexOf(GR[g]);if(i>=0){out.push({pre:s.slice(0,i),post:s.slice(i+GR[g].length),ans:GR[g],opts:CONF[GR[g]],de:short(w.de),w:w});break;}}});
+  return shuffle(out);}
+function toks(pl){return pl.split(/\s+/).filter(function(t){return t&&t!=='–'&&t!=='-'&&t!=='…';});}
+function bare(t){return norm(t).replace(/[.,!?;:„“"()]/g,'');}
+function buildTasks(L){var cand=[];
+  L.words.forEach(function(w){cand.push({pl:w.ex[0],de:w.ex[2]});});
+  L.dlg.forEach(function(d){cand.push({pl:d.pl,de:d.de});});
+  L.satz.forEach(function(s){cand.push({pl:s.pl,de:s.de});});
+  cand=cand.filter(function(c){var n=toks(c.pl).length;return n>=2&&n<=8&&c.pl.indexOf('_')<0&&c.pl.indexOf('/')<0;});
+  var pool=[];cand.forEach(function(c){pool=pool.concat(toks(c.pl));});
+  return shuffle(cand).map(function(c){var t=toks(c.pl),seen={};t.forEach(function(x){seen[bare(x)]=1;});
+    var extra=[];shuffle(pool).forEach(function(x){if(extra.length<2&&!seen[bare(x)]){seen[bare(x)]=1;extra.push(x);}});
+    return {pl:t,extra:extra,de:short(c.de)};});}
+function pickWords(L,n){var seenDe={},seenPl={},out=[];shuffle(L.words).forEach(function(w){var d=short(w.de);if(out.length<n&&!seenDe[d]&&!seenPl[w.pl]){seenDe[d]=1;seenPl[w.pl]=1;out.push(w);}});return out;}
+function makeQueue(L){var w=shuffle(L.words),lt=letterTasks(L),bt=buildTasks(L),q=[];
+  q.push({t:'speak',w:w[0]});q.push({t:'listen',w:w[1]});q.push({t:'meaning',w:w[2]});
+  if(lt[0])q.push({t:'letter',x:lt[0]});
+  q.push({t:'listen',w:w[3]});q.push({t:'pairs',ws:pickWords(L,4)});
+  if(bt[0])q.push({t:'build',x:bt[0]});
+  q.push({t:'meaning',w:w[4]});q.push({t:'speak',w:w[5]});
+  if(lt[1])q.push({t:'letter',x:lt[1]});else q.push({t:'listen',w:w[6]});
+  if(bt[1])q.push({t:'build',x:bt[1]});else q.push({t:'meaning',w:w[7]});
+  return q;}
+
+var S=null;
+function startLevel(n){var L=lvl(n);if(!playable(n))return;
+  S={n:n,L:L,queue:makeQueue(L),solved:0,mistakes:0,task:null,phase:'intro',sel:null};S.total=S.queue.length;
+  $('lesson').hidden=false;document.body.style.overflow='hidden';bar();renderIntro();}
+function endLesson(){if(hasTTS)try{speechSynthesis.cancel();}catch(e){}$('lesson').hidden=true;document.body.style.overflow='';S=null;}
+$('lClose').addEventListener('click',function(){endLesson();renderMap();});
+function bar(){$('lBar').style.width=(S?Math.round(S.solved/S.total*100):0)+'%';}
+function setBtn(label,enabled,cls){var b=$('lBtn');b.textContent=label;b.disabled=!enabled;b.className='btn'+(cls?' '+cls:'');}
+function fb(html,ok){$('lFb').innerHTML=html?'<div class="fb '+(ok?'ok':'bad')+'">'+html+'</div>':'';}
+function inner(h){$('lInner').innerHTML=h;$('lBody').scrollTop=0;}
+function sayBtn(t,label){return '<button class="mini" data-say="'+esc(t)+'" aria-label="'+esc(label||t)+' anhören">'+SPK+'</button>';}
+
+function renderIntro(){var L=S.L;
+  var h='<p class="sub" style="margin:4px 0 2px">Level '+S.n+' · Türchen '+S.n+'</p><h2 class="q">'+esc(L.t)+'</h2>'+
+   '<p class="sub" style="margin:-8px 0 14px">Deine 9 neuen Wörter. Tippe auf den Lautsprecher, hör zu und sprich laut nach.</p><div class="words">';
+  L.words.forEach(function(w){h+='<div class="w">'+sayBtn(w.pl)+'<div><strong>'+esc(w.pl)+'</strong><span><em>'+esc(w.ip)+'</em> · '+esc(w.de)+'</span>'+
+    '<span class="ex"><button data-say="'+esc(w.ex[0])+'">'+esc(w.ex[0])+'</button><br>'+esc(w.ex[2])+'</span></div></div>';});
+  h+='</div>';
+  if(L.dlg.length){h+='<details class="dlg"><summary>Dein Gespräch aus dem Buch</summary>'+(L.scene?'<div class="scene">'+esc(L.scene)+'</div>':'');
+    L.dlg.forEach(function(d){h+='<div class="line">'+sayBtn(d.pl)+'<div><strong>'+esc(d.w)+': '+esc(d.pl)+'</strong>'+esc(d.de)+'</div></div>';});h+='</details>';}
+  if(L.satz.length){h+='<details class="dlg" open><summary>Deine Sätze</summary>';
+    L.satz.forEach(function(d){h+='<div class="line">'+sayBtn(d.pl)+'<div><strong>'+esc(d.pl)+'</strong><em style="font-style:normal;color:var(--red)">'+esc(d.ip)+'</em><br>'+esc(d.de)+'</div></div>';});h+='</details>';}
+  h+='<div class="xmas"><div class="eyebrow">Weihnachtswort des Tages</div><strong>'+esc(L.x.pl)+' <span style="color:var(--red);font-size:15px">'+esc(L.x.ip)+'</span></strong><p>'+esc(L.x.de)+(L.x.t?'<br>Im Buch: „Weihnachten in Polen: '+esc(L.x.t)+'“':'')+'</p></div>';
+  inner(h);fb('');setBtn('Los geht’s · '+S.total+' Übungen',true);S.phase='intro';}
+$('lInner').addEventListener('click',function(e){var sp=e.target.closest('[data-say]');if(sp){say(sp.getAttribute('data-say'));return;}
+  if(!S||S.phase!=='task')return;var t=S.task;
+  var o=e.target.closest('[data-opt]');
+  if(o&&(t.t==='listen'||t.t==='meaning'||t.t==='letter')){var all=$('lInner').querySelectorAll('[data-opt]');for(var i=0;i<all.length;i++)all[i].classList.remove('sel');o.classList.add('sel');S.sel=o.getAttribute('data-opt');if(t.t==='meaning')say(S.sel);setBtn('Prüfen',true);return;}
+  var tl=e.target.closest('[data-tile]');
+  if(tl&&t.t==='build'){var idx=+tl.getAttribute('data-tile');
+    if(tl.parentNode.id==='bank'){if(S.sel.indexOf(idx)<0)S.sel.push(idx);}else{S.sel.splice(S.sel.indexOf(idx),1);}
+    drawBuild();return;}
+  var pr=e.target.closest('[data-pair]');
+  if(pr&&t.t==='pairs'&&!pr.classList.contains('matched'))pairTap(pr);});
+
+function optionsFor(w,field){var others=shuffle(S.L.words.filter(function(x){return x!==w&&short(x.de)!==short(w.de)&&x.pl!==w.pl;})),seen={},out=[w];seen[field==='de'?short(w.de):w.pl]=1;
+  others.forEach(function(x){var k=field==='de'?short(x.de):x.pl;if(out.length<4&&!seen[k]){seen[k]=1;out.push(x);}});return shuffle(out);}
+function nextTask(){if(!S.queue.length){finish();return;}
+  S.task=S.queue.shift();S.phase='task';S.sel=null;fb('');var t=S.task,h='';if(hasTTS&&!plVoice)pickVoice();
+  if(t.t==='speak'){h='<h2 class="q">Hör zu und sprich laut nach.</h2><p class="bigword">'+esc(t.w.pl)+'</p><p class="bigip">'+esc(t.w.ip)+'</p>'+
+      (hasTTS?'<button class="speak" data-say="'+esc(t.w.pl)+'" aria-label="Noch einmal anhören">'+SPK+'</button>':'')+
+      '<p class="gapde">„'+esc(short(t.w.de))+'“</p>';
+    inner(h);if(hasTTS)setTimeout(function(){say(t.w.pl);},250);setBtn('Ich hab’s gesagt',true,'ok');S.phase='spoken';return;}
+  if(t.t==='listen'||t.t==='meaning'){
+    if(t.t==='listen'){var opts=optionsFor(t.w,'de');h='<h2 class="q">Hör zu. Was bedeutet das?</h2>';
+      if(hasTTS)h+='<button class="speak" data-say="'+esc(t.w.pl)+'" aria-label="Noch einmal anhören">'+SPK+'</button>';
+      if(!hasTTS||!plVoice)h+='<p class="bigword">'+esc(t.w.pl)+'</p><p class="novoice">Ohne polnische Stimme liest du das Wort. Hilfe findest du im Menü.</p>';
+      h+='<div class="opts">';opts.forEach(function(x){h+='<button class="opt" data-opt="'+esc(short(x.de))+'">'+esc(short(x.de))+'</button>';});h+='</div>';
+      inner(h);if(hasTTS)setTimeout(function(){say(t.w.pl);},250);}
+    else{var opts2=optionsFor(t.w,'pl');h='<h2 class="q">Wie sagt man auf Polnisch?</h2><p class="bigword" style="font-size:28px">„'+esc(short(t.w.de))+'“</p><div class="opts">';
+      opts2.forEach(function(x){h+='<button class="opt" data-opt="'+esc(x.pl)+'">'+esc(x.pl)+'</button>';});h+='</div>';inner(h);}
+    setBtn('Prüfen',false);}
+  else if(t.t==='letter'){var x=t.x;h='<h2 class="q">Was gehört in die Lücke?</h2><p class="gapword">'+esc(x.pre)+'<span class="gap" id="gap">?</span>'+esc(x.post)+'</p><p class="gapde">„'+esc(x.de)+'“</p><div class="ltrs">';
+    shuffle(x.opts).forEach(function(o){h+='<button class="tile" data-opt="'+esc(o)+'">'+esc(o)+'</button>';});h+='</div>';inner(h);setBtn('Prüfen',false);}
+  else if(t.t==='build'){S.sel=[];S.tiles=shuffle(t.x.pl.concat(t.x.extra).map(function(w,i){return {w:w,i:i};}));
+    inner('<h2 class="q">Bau den Satz auf Polnisch.</h2><p class="sub">„'+esc(t.x.de)+'“</p><div class="answer" id="ans"></div><div class="bank" id="bank"></div>');drawBuild();}
+  else if(t.t==='pairs'){S.left=null;S.right=null;S.matched=0;var Lw=shuffle(t.ws),Rw=shuffle(t.ws);
+    h='<h2 class="q">Finde die Paare.</h2><div class="pairs"><div class="col">';
+    Lw.forEach(function(x){h+='<button class="tile" data-pair="l" data-k="'+esc(x.pl)+'">'+esc(x.pl)+'</button>';});h+='</div><div class="col">';
+    Rw.forEach(function(x){h+='<button class="tile" data-pair="r" data-k="'+esc(x.pl)+'">'+esc(short(x.de))+'</button>';});h+='</div></div>';inner(h);setBtn('Finde alle Paare',false);}
+}
+function drawBuild(){var ans='',bank='',byIdx={};S.tiles.forEach(function(o){byIdx[o.i]=o.w;});
+  S.sel.forEach(function(i){ans+='<button class="tile" data-tile="'+i+'">'+esc(byIdx[i])+'</button>';});
+  S.tiles.forEach(function(o){bank+='<button class="tile'+(S.sel.indexOf(o.i)>=0?' used':'')+'" data-tile="'+o.i+'">'+esc(o.w)+'</button>';});
+  $('ans').innerHTML=ans;$('bank').innerHTML=bank;setBtn('Prüfen',S.sel.length>0);}
+function pairTap(el){var side=el.getAttribute('data-pair'),col=el.parentNode.querySelectorAll('.tile');
+  for(var i=0;i<col.length;i++)col[i].classList.remove('sel');el.classList.add('sel');
+  if(side==='l'){S.left=el;say(el.getAttribute('data-k'));}else S.right=el;
+  if(S.left&&S.right){var a=S.left,b=S.right;S.left=S.right=null;
+    if(a.getAttribute('data-k')===b.getAttribute('data-k')){a.className='tile matched';b.className='tile matched';a.disabled=b.disabled=true;S.matched++;
+      if(S.matched===S.task.ws.length){S.solved++;bar();fb('<b>Alle Paare gefunden!</b>',true);setBtn('Weiter',true,'ok');S.phase='checked';}}
+    else{S.mistakes++;a.classList.remove('sel');b.classList.remove('sel');a.classList.add('wrong','shake');b.classList.add('wrong','shake');
+      setTimeout(function(){a.classList.remove('wrong','shake');b.classList.remove('wrong','shake');},450);}}}
+
+function check(){var t=S.task,ok=false,right='',detail='';
+  if(t.t==='listen'){ok=S.sel===short(t.w.de);detail=t.w.pl+' · '+t.w.ip+' · '+short(t.w.de);}
+  else if(t.t==='meaning'){ok=S.sel===t.w.pl;detail=t.w.pl+' · '+t.w.ip+' · '+short(t.w.de);}
+  else if(t.t==='letter'){ok=S.sel===t.x.ans;right=t.x.pre+t.x.ans+t.x.post;detail=right+' · '+t.x.w.ip+' · „'+t.x.de+'“';$('gap').textContent=t.x.ans;}
+  else if(t.t==='build'){var byIdx={};S.tiles.forEach(function(o){byIdx[o.i]=o.w;});var got=S.sel.map(function(i){return byIdx[i];}).join(' ');right=t.x.pl.join(' ');ok=got===right;detail=right+' = '+t.x.de;}
+  var opts=$('lInner').querySelectorAll('[data-opt]');for(var i=0;i<opts.length;i++){var v=opts[i].getAttribute('data-opt');
+    if((t.t==='listen'&&v===short(t.w.de))||(t.t==='meaning'&&v===t.w.pl)||(t.t==='letter'&&v===t.x.ans))opts[i].classList.add('right');
+    else if(opts[i].classList.contains('sel'))opts[i].classList.add('wrong');opts[i].disabled=true;}
+  say(t.t==='build'||t.t==='letter'?right:t.w.pl);
+  if(ok){S.solved++;bar();fb('<b>Richtig!</b>'+esc(detail),true);setBtn('Weiter',true,'ok');}
+  else{S.mistakes++;S.queue.push(t);fb('<b>Nicht ganz.</b>Richtig ist: '+esc(detail)+'<br>Diese Aufgabe kommt gleich noch einmal.',false);setBtn('Weiter',true,'bad');}
+  S.phase='checked';}
+$('lBtn').addEventListener('click',function(){if(!S)return;
+  if(S.phase==='spoken'){S.solved++;bar();nextTask();return;}
+  if(S.phase==='intro'||S.phase==='checked'){nextTask();return;}
+  if(S.phase==='task'){check();return;}
+  if(S.phase==='done'){var n=S.n;endLesson();renderMap(n<24?n+1:null);scrollToCurrent(true);}});
+
+function finish(){var n=S.n,m=S.mistakes,st=m===0?3:(m<=2?2:1),first=!state.stars[n];
+  state.stars[n]=Math.max(state.stars[n]||0,st);
+  if(n<24)state.unlocked=Math.max(state.unlocked||1,n+1);
+  var td=today();if(state.last!==td){state.streak=(state.last===yesterday())?(state.streak||0)+1:1;state.last=td;}
+  save();S.phase='done';S.solved=S.total;bar();fb('');
+  var msg=m===0?'Ohne einen einzigen Fehler!':(m===1?'Nur ein Fehler.':m+' Fehler, und trotzdem geschafft.');
+  var h='<div class="result"><div class="bigstars">'+stars(st,STAR_OFF_PAPER)+'</div>';
+  if(n===24){h+='<h2>Wesołych Świąt!</h2><p>Du hast den Weg zur Wigilia geschafft. Genieß deinen großen Abend!</p>';}
+  else{h+='<h2>Level '+n+' geschafft!</h2><p>'+msg+'</p>'+(first?'<span class="unlock">Level '+(n+1)+' ist jetzt offen</span>':'');}
+  inner(h+'</div>');if(n===24)say('Wesołych Świąt!');
+  setBtn('Zur Karte',true,'ok');}
+
+/* ---------- neve ---------- */
+var cv=$('snow'),cx=cv.getContext('2d'),flakes=[],reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sizeSnow(){var d=window.devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);
+  flakes=[];for(var i=0;i<70;i++)flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.6,s:Math.random()*.6+.25,o:Math.random()*.5+.35,p:Math.random()*6});}
+function drawSnow(){cx.clearRect(0,0,innerWidth,innerHeight);for(var i=0;i<flakes.length;i++){var f=flakes[i];cx.globalAlpha=f.o;cx.fillStyle='#ffffff';cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill();}}
+function tick(){if($('lesson').hidden){for(var i=0;i<flakes.length;i++){var f=flakes[i];f.y+=f.s;f.p+=.01;f.x+=Math.sin(f.p)*.3;if(f.y>innerHeight+4){f.y=-4;f.x=Math.random()*innerWidth;}}drawSnow();}requestAnimationFrame(tick);}
+sizeSnow();if(reduce)drawSnow();else requestAnimationFrame(tick);
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){sizeSnow();if(reduce)drawSnow();renderMap();},150);});
+
+/* ---------- sul telefono anche senza rete ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+
+/* per le prove automatiche (Edge headless): ?test=1 */
+window.__app={state:function(){return state;},cur:function(){return S;},levelForKey:levelForKey,makeQueue:function(n){return makeQueue(lvl(n));},letterTasks:function(n){return letterTasks(lvl(n));},buildTasks:function(n){return buildTasks(lvl(n));},tryKey:tryKey,openMenu:openMenu,startLevel:startLevel};
+
+renderMap();setTimeout(function(){scrollToCurrent(false);},60);
+})();
+</script>
+</body>
+</html>
