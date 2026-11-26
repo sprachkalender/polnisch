@@ -100,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .sheet .bigstars{display:flex;gap:4px;margin:6px 0 16px}
 .sheet .bigstars svg{width:30px;height:30px}
 .sheet h3{margin:18px 0 6px;font-size:16px;font-weight:900;color:var(--paper-ink)}
-.sheet ol{margin:0 0 6px;padding-left:22px;line-height:1.5;font-weight:600;color:var(--paper-ink)}
+.sheet ol,.sheet ul{margin:0 0 6px;padding-left:22px;line-height:1.5;font-weight:600;color:var(--paper-ink)}
 .keyrow{display:flex;gap:8px;margin:0 0 8px}
 .keyrow input{flex:1;min-width:0;padding:13px 14px;border:2px solid var(--paper-2);border-radius:14px;background:var(--white);color:var(--paper-ink);font-weight:800;font-size:17px}
 .keyrow .btn{width:auto;padding:13px 18px}
@@ -228,7 +228,7 @@ window.APPDATA={"levels":[{"n":1,"t":"Polnisch klingt, wie man es schreibt","tei
 <script>
 (function(){
 'use strict';
-var VERSION='6e32a951a2';
+var VERSION='cf4a250157';
 var DATA=window.APPDATA, LV=DATA.levels;
 function lvl(n){return LV[n-1];}
 
@@ -335,8 +335,9 @@ function openMenu(){
    '<form class="keyrow" id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="z. B. roraty" aria-label="Schlüsselwort"><button class="btn" type="submit">Öffnen</button></form>'+
    '<div id="keyMsg"></div>'+
    '<h3>Als App auf den Bildschirm</h3>'+
-   '<ol><li><b>Android (Chrome):</b> oben rechts auf <b>⋮</b> tippen, dann <b>Zum Startbildschirm hinzufügen</b> oder <b>App installieren</b>.</li>'+
-   '<li><b>iPhone (Safari):</b> auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>Zum Home-Bildschirm</b>.</li></ol>'+
+   '<ul><li><b>Android (Chrome):</b> oben rechts auf <b>⋮</b> tippen, dann auf <b>Installieren</b> oder <b>Zum Startbildschirm hinzufügen</b> (je nach Version).</li>'+
+   '<li><b>Samsung Internet:</b> unten rechts auf <b>≡</b> tippen, dann <b>Seite hinzufügen zu</b> › <b>Startbildschirm</b>.</li>'+
+   '<li><b>iPhone (Safari):</b> auf <b>Teilen</b> tippen (Quadrat mit Pfeil), dann <b>Zum Home-Bildschirm</b>.</li></ul>'+
    '<h3>Die polnische Stimme</h3>'+voiceLine()+
    '<p class="small">Die Wörter spricht die polnische Computerstimme deines Handys. Hörst du nichts, prüfe die Lautstärke. Auf Android findest du die Stimme unter Einstellungen › Text-in-Sprache-Ausgabe › Google › Sprachdaten installieren › Polnisch. Auf dem iPhone ist sie meistens schon dabei (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen).</p>'+
    '<button class="btn ghost" data-act="test">Stimme testen: „Dzień dobry!“</button>'+
