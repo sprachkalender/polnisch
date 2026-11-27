@@ -144,6 +144,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bigword{text-align:center;font-weight:900;font-size:34px;margin:0 0 6px;overflow-wrap:anywhere}
 .bigip{text-align:center;font-weight:800;font-size:20px;color:var(--red);margin:0 0 18px}
 .novoice{font-size:13px;color:var(--paper-muted);font-weight:700;text-align:center;margin:-6px 0 16px}
+.reveal{display:block;margin:-4px auto 14px;padding:8px 12px;background:none;border:0;font:inherit;font-size:14px;font-weight:800;color:var(--paper-muted);text-decoration:underline;cursor:pointer}
 .gapword{text-align:center;font-weight:900;font-size:36px;letter-spacing:.02em;margin:10px 0 6px;overflow-wrap:anywhere}
 .gap{display:inline-block;min-width:1.3em;padding:0 .1em;border-bottom:5px solid var(--red);color:var(--red)}
 .gapde{text-align:center;color:var(--paper-muted);font-weight:700;margin:0 0 22px}
@@ -230,7 +231,7 @@ window.APPDATA={"levels":[{"n":1,"t":"Polnisch klingt, wie man es schreibt","tei
 <script>
 (function(){
 'use strict';
-var VERSION='2f3fdac540';
+var VERSION='4d191e8bb3';
 var DATA=window.APPDATA, LV=DATA.levels;
 function lvl(n){return LV[n-1];}
 
@@ -255,7 +256,7 @@ function levelForKey(k){k=norm(k);if(!k)return 0;for(var i=0;i<LV.length;i++){if
 
 /* ---------- voce polacca del telefono ---------- */
 var plVoice=null,hasTTS=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
-function pickVoice(){try{var v=speechSynthesis.getVoices(),best=null;for(var i=0;i<v.length;i++){if(/^pl([-_]|$)/i.test(v[i].lang)){if(!best||v[i].localService)best=v[i];}}plVoice=best;}catch(e){}}
+function pickVoice(){try{var v=speechSynthesis.getVoices(),best=null;for(var i=0;i<v.length;i++){if(/^pol?([-_]|$)/i.test(v[i].lang)){if(!best||v[i].localService)best=v[i];}}plVoice=best;}catch(e){}}
 if(hasTTS){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e2){}}}
 var unlockedTTS=false;
 function unlockTTS(){if(unlockedTTS||!hasTTS)return;unlockedTTS=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pl-PL';speechSynthesis.speak(u);}catch(e){}}
@@ -330,8 +331,8 @@ function openLevel(n){var L=lvl(n),st=state.stars[n]||0,html;
   else{html+='<button class="btn" data-act="play" data-n="'+n+'">'+(st?'Noch einmal spielen':'Los geht’s')+'</button>';}
   openSheet(html);}
 function voiceLine(){if(!hasTTS)return '<p class="voice" style="color:var(--bad-deep)">Dein Browser kann keine Wörter vorlesen.</p>';
-  return plVoice?'<p class="voice" style="color:var(--ok-deep)">✓ Polnische Stimme gefunden: '+esc(plVoice.name)+'</p>':'<p class="voice" style="color:var(--bad-deep)">Keine polnische Stimme gefunden.</p>';}
-function openMenu(){
+  return plVoice?'<p class="voice" style="color:var(--ok-deep)">✓ Polnische Stimme gefunden: '+esc(plVoice.name)+'</p>':'<p class="voice">Tippe unten auf „Stimme testen“. Hörst du „Dzień dobry!“, ist alles bereit.</p>';}
+function openMenu(){if(hasTTS&&!plVoice)pickVoice();
   openSheet('<div class="eyebrow">Menü</div><h2>Schlüsselwort</h2>'+
    '<p>Unter jedem Türchen im Buch steht ein Schlüsselwort. Tippe das Schlüsselwort deines Türchens ein: Dann sind alle Level bis dorthin offen. Das hilft beim Expressweg und wenn dein Handy die Fortschritte gelöscht hat.</p>'+
    '<form class="keyrow" id="keyForm" autocomplete="off"><input id="keyIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="z. B. roraty" aria-label="Schlüsselwort"><button class="btn" type="submit">Öffnen</button></form>'+
@@ -415,7 +416,8 @@ function renderIntro(){var L=S.L;
     L.satz.forEach(function(d){h+='<div class="line">'+sayBtn(d.pl)+'<div><strong>'+esc(d.pl)+'</strong><em style="font-style:normal;color:var(--red)">'+esc(d.ip)+'</em><br>'+esc(d.de)+'</div></div>';});h+='</details>';}
   h+='<div class="xmas"><div class="eyebrow">Weihnachtswort des Tages</div><strong>'+esc(L.x.pl)+' <span style="color:var(--red);font-size:15px">'+esc(L.x.ip)+'</span></strong><p>'+esc(L.x.de)+(L.x.t?'<br>Im Buch: „Weihnachten in Polen: '+esc(L.x.t)+'“':'')+'</p></div>';
   inner(h);fb('');setBtn('Los geht’s · '+S.total+' Übungen',true);S.phase='intro';}
-$('lInner').addEventListener('click',function(e){var sp=e.target.closest('[data-say]');if(sp){say(sp.getAttribute('data-say'));return;}
+$('lInner').addEventListener('click',function(e){var rv=e.target.closest('[data-reveal]');if(rv){var bx=$('rvBox');if(bx)bx.hidden=false;rv.parentNode.removeChild(rv);return;}
+  var sp=e.target.closest('[data-say]');if(sp){say(sp.getAttribute('data-say'));return;}
   if(!S||S.phase!=='task')return;var t=S.task;
   var o=e.target.closest('[data-opt]');
   if(o&&(t.t==='listen'||t.t==='meaning'||t.t==='letter')){var all=$('lInner').querySelectorAll('[data-opt]');for(var i=0;i<all.length;i++)all[i].classList.remove('sel');o.classList.add('sel');S.sel=o.getAttribute('data-opt');if(t.t==='meaning')say(S.sel);setBtn('Prüfen',true);return;}
@@ -437,7 +439,8 @@ function nextTask(){if(!S.queue.length){finish();return;}
   if(t.t==='listen'||t.t==='meaning'){
     if(t.t==='listen'){var opts=optionsFor(t.w,'de');h='<h2 class="q">Hör zu. Was bedeutet das?</h2>';
       if(hasTTS)h+='<button class="speak" data-say="'+esc(t.w.pl)+'" aria-label="Noch einmal anhören">'+SPK+'</button>';
-      if(!hasTTS||!plVoice)h+='<p class="bigword">'+esc(t.w.pl)+'</p><p class="novoice">Ohne polnische Stimme liest du das Wort. Hilfe findest du im Menü.</p>';
+      if(!hasTTS)h+='<p class="bigword">'+esc(t.w.pl)+'</p><p class="novoice">Ohne polnische Stimme liest du das Wort. Hilfe findest du im Menü.</p>';
+      else if(!plVoice)h+='<div id="rvBox" hidden><p class="bigword">'+esc(t.w.pl)+'</p><p class="novoice">Hilfe zur polnischen Stimme findest du im Menü.</p></div><button class="reveal" id="rvBtn" data-reveal="1">Ich höre nichts – Wort zeigen</button>';
       h+='<div class="opts">';opts.forEach(function(x){h+='<button class="opt" data-opt="'+esc(short(x.de))+'">'+esc(short(x.de))+'</button>';});h+='</div>';
       inner(h);if(hasTTS)setTimeout(function(){say(t.w.pl);},250);}
     else{var opts2=optionsFor(t.w,'pl');h='<h2 class="q">Wie sagt man auf Polnisch?</h2><p class="bigword" style="font-size:28px">„'+esc(short(t.w.de))+'“</p><div class="opts">';
