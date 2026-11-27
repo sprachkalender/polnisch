@@ -1,7 +1,7 @@
 /* Service worker della Lern-App: la tiene sul telefono anche senza rete.
    La pagina si chiede prima alla rete (cosi' gli aggiornamenti arrivano subito), il resto alla cache.
-   4d191e8bb3 cambia a ogni build: la cache vecchia viene buttata. */
-var CACHE = 'polnisch-4d191e8bb3';
+   af101645c3 cambia a ogni build: la cache vecchia viene buttata. */
+var CACHE = 'polnisch-af101645c3';
 var FILES = ['./', './index.html', './manifest.webmanifest', './fonts/Nunito.ttf',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

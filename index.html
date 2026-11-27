@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weg zur Wigilia · Lern-App Polnisch</title>
-<meta name="description" content="Lern-App mit 24 Leveln zum Buch „Polnisch lernen Adventskalender“ von Marta Sommerfeld.">
+<meta name="description" content="Lern-App mit 24 Leveln zum Buch „Polnisch lernen Adventskalender“ von Eleni Hartmann.">
 <meta name="theme-color" content="#0e1b31">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -231,7 +231,7 @@ window.APPDATA={"levels":[{"n":1,"t":"Polnisch klingt, wie man es schreibt","tei
 <script>
 (function(){
 'use strict';
-var VERSION='4d191e8bb3';
+var VERSION='af101645c3';
 var DATA=window.APPDATA, LV=DATA.levels;
 function lvl(n){return LV[n-1];}
 
@@ -346,7 +346,7 @@ function openMenu(){if(hasTTS&&!plVoice)pickVoice();
    '<button class="btn ghost" data-act="test">Stimme testen: „Dzień dobry!“</button>'+
    '<h3>Deine Daten</h3><p class="small">Die App braucht kein Konto und zeigt keine Werbung. Deine Fortschritte werden nur auf diesem Handy gespeichert.</p>'+
    '<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="reset">Fortschritt löschen</button><button class="btn" data-act="close">Fertig</button></div>'+
-   '<p class="small" style="margin-top:14px;text-align:center">Zum Buch „Polnisch lernen Adventskalender“ von Marta Sommerfeld · Version '+VERSION+'</p>');
+   '<p class="small" style="margin-top:14px;text-align:center">Zum Buch „Polnisch lernen Adventskalender“ von Eleni Hartmann · Version '+VERSION+'</p>');
   $('keyForm').addEventListener('submit',function(e){e.preventDefault();tryKey($('keyIn').value);});}
 function tryKey(v){var n=levelForKey(v),m=$('keyMsg');
   if(!n){m.innerHTML='<p class="msg bad">Dieses Schlüsselwort kenne ich nicht. Du findest es im Buch unter „Geschafft!“ bei jedem Türchen.</p>';return;}
